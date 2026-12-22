@@ -1,5 +1,6 @@
 // A restart Sentinel asks for itself on Windows: a detached process, no new window. It builds first and restarts only
-// when there is something new to run; a failed build keeps the running server untouched. The Mac has bin/self-restart.
+// when there is something new to run; a failed build keeps the running server untouched. A new
+// server that does not answer ends with a notification. The Mac has bin/self-restart.
 import { spawn } from 'node:child_process';
 import { appendFileSync, closeSync, mkdirSync, openSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -8,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 import { BUILD, ensureBuild } from '../ensure-build.mjs';
 import { messages } from '../messages.mjs';
-import { loadSdk, logFile, startServer, waitUntilStopped } from '../server-process.mjs';
+import { loadSdk, logFile, waitUntilStopped } from '../server-process.mjs';
+import { startAndWait } from '../start-server.mjs';
 import { stopServers } from './system.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -39,10 +41,10 @@ async function restart() {
     platform.notify(text.RESTART_TITLE, text.RESTART_FAILED);
     return;
   }
-  const { config } = await loadSdk(ROOT);
+  const { config, platform } = await loadSdk(ROOT);
   stopServers(ROOT);
   await waitUntilStopped(config);
-  startServer(ROOT);
+  if (!(await startAndWait(ROOT, config))) platform.notify(text.RESTART_TITLE, text.START_FAILED);
 }
 
 if (process.argv.includes('--run')) await restart();

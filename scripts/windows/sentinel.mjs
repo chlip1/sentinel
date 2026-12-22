@@ -1,13 +1,14 @@
 // sentinel [start | stop | restart | logs | <private command>] on Windows, started by bin/sentinel.ps1 and .cmd.
 // The same steps as bin/sentinel (zsh) on a Mac.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { BUILD, ensureBuild } from '../ensure-build.mjs';
 import { messages } from '../messages.mjs';
-import { isRunning, loadSdk, logFile, startServer, waitUntilRunning, waitUntilStopped } from '../server-process.mjs';
+import { isRunning, loadSdk, logFile, waitUntilStopped } from '../server-process.mjs';
+import { startAndWait } from '../start-server.mjs';
 import { followLog, openWindow, stopServers } from './system.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -46,8 +47,10 @@ async function main() {
   if (stopped) await waitUntilStopped(config);
   if (!(await isRunning(config))) {
     console.log(text.STARTING);
-    startServer(ROOT);
-    await waitUntilRunning(config);
+    if (!(await startAndWait(ROOT, config, line => appendFileSync(logFile(ROOT), `${line}\n`)))) {
+      console.error(text.START_FAILED);
+      return 1;
+    }
   }
   openWindow(url);
   console.log(`Sentinel: ${url}  (sentinel stop | sentinel logs | sentinel restart)`);

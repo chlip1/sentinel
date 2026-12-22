@@ -1,27 +1,38 @@
 #!/bin/zsh
 # sentinel [start | stop | restart | logs | autostart on|off|status | <private command>]
 DIR="${0:A:h:h}"
-source "$DIR/scripts/locale.sh"
 source "$DIR/scripts/platform/macos.sh"
-ENTRY="$DIR/dist/server/index.js"
-# The server as it runs now, and as it ran before the TypeScript build (so stop also ends an older process).
-PROCESS="$DIR/(dist/server/index\.js|server/index\.mjs)"
+platform_find_node
+source "$DIR/scripts/locale.sh"
 LOG="$DIR/data/sentinel.log"
 mkdir -p "$DIR/data"
 
-port() { (cd "$DIR" && node -e 'import("./dist/server/sdk.js").then(m => console.log(m.config.port))'); }
+port() { (cd "$DIR" && "$NODE" -e 'import("./dist/server/sdk.js").then(m => console.log(m.config.port))'); }
+
+# fail <text>: on the screen, in the log and as a notification, since nobody may be looking at the terminal
+fail() {
+  echo "$1" >&2
+  echo "$(date -u +%FT%TZ) [sentinel] $1" >> "$LOG"
+  platform_notify "Sentinel" "$1" Basso
+  exit 1
+}
 
 case "$1" in
   stop)
-    platform_stop "$SUPERVISOR|$PROCESS" && echo "$T_STOPPED" || echo "$T_NOT_RUNNING"
+    platform_stop && echo "$T_STOPPED" || echo "$T_NOT_RUNNING"
     exit 0 ;;
   logs)
     tail -f "$LOG"; exit 0 ;;
+esac
+
+[[ -n "$NODE" ]] || fail "$T_NO_NODE"
+
+case "$1" in
   autostart)
     shift; platform_autostart "$@"; exit $? ;;
   restart)
     "$0" stop
-    for i in {1..40}; do platform_is_running "$SUPERVISOR|$PROCESS" || break; sleep 0.5; done
+    platform_wait_stopped || fail "$T_STOP_FAILED"
     exec "$0" ;;
 esac
 
@@ -44,8 +55,7 @@ esac
 
 if ! running; then
   echo "$T_STARTING"
-  platform_autostart_start || (cd "$DIR" && nohup node "$ENTRY" >> "$LOG" 2>&1 &)
-  for i in {1..60}; do running && break; sleep 0.5; done
+  "$NODE" "$DIR/scripts/start-server.mjs" >> "$LOG" 2>&1 || fail "$T_START_FAILED"
 fi
 
 platform_open_window "$URL"

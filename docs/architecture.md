@@ -109,7 +109,8 @@ external in the server bundles and resolve from `node_modules`.
 
 `bin/sentinel` and `bin/self-restart` call `scripts/ensure-build.sh`, which installs dependencies when the lock file
 changed and rebuilds when a source is newer than `dist/BUILD`. `self-restart` stops the running server only after a
-successful build; when the build fails it leaves the server running and notifies. A failed build does not delete the
+successful build; when the build fails it leaves the server running and notifies. It also notifies when the new server
+does not answer ([details](platforms.md#starting-and-stopping-on-a-mac)). A failed build does not delete the
 previous `dist/`, so `bin/sentinel` then starts on the last working version. On Windows `scripts/windows/*.mjs` and
 `scripts/ensure-build.mjs` do the same.
 

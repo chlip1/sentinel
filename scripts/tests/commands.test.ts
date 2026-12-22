@@ -55,7 +55,7 @@ beforeEach(() => {
 describe('messages', () => {
   it('come from the files the zsh scripts use, in the language of Sentinel', () => {
     vi.stubEnv('SENTINEL_DATA', join(root, 'data'));
-    expect(Object.keys(messages(root))).toHaveLength(29);
+    expect(Object.keys(messages(root))).toHaveLength(33);
     writeFileSync(join(root, 'config.local.json'), '{"language":"en"}');
     expect(messages(root).STOPPED).toBe('Sentinel stopped.');
     vi.unstubAllEnvs();
