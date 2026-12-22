@@ -225,7 +225,8 @@ The first start builds the window and downloads the speech recognition model, so
 
 | Command                                      | What it does                                                                                       |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `bin/sentinel`                               | builds what changed and starts Sentinel                                                            |
+| `bin/sentinel`                               | builds what changed, starts Sentinel and opens the [desktop app](docs/desktop.md) or the browser   |
+| `bin/sentinel --browser`                     | the same, always in the browser                                                                    |
 | `bin/sentinel stop`                          | stops it                                                                                           |
 | `bin/sentinel restart`                       | restarts it, for example after a change of the configuration                                       |
 | `bin/sentinel logs`                          | follows the log                                                                                    |

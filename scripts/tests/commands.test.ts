@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUILD, ensureBuild, needsBuild, needsInstall } from '../ensure-build.mjs';
 import { messages } from '../messages.mjs';
 import { isRunning, startServer, waitUntilRunning, waitUntilStopped } from '../server-process.mjs';
-import { findBrowser, findServers, openWindow, stopServers } from '../windows/system.mjs';
+import { findApp, findBrowser, findServers, openWindow, stopServers } from '../windows/system.mjs';
 
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -182,8 +182,21 @@ describe('Windows', () => {
     put('pf/Google/Chrome/Application/chrome.exe', OLD);
     expect(findBrowser(env)).toMatch(/chrome\.exe$/);
     for (const name of ['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA']) vi.stubEnv(name, '');
-    openWindow('http://127.0.0.1:1');
+    openWindow('http://127.0.0.1:1', root);
     vi.unstubAllEnvs();
     expect(fake.calls.at(-1).slice(0, 2)).toEqual(['explorer.exe', ['http://127.0.0.1:1']]);
+  });
+
+  it('finds the desktop app only when it was packed from this checkout', () => {
+    const env = { LOCALAPPDATA: join(root, 'local'), ProgramFiles: join(root, 'pf') };
+    const install = (folder: string, from: string) => {
+      put(`${folder}/Sentinel/Sentinel.exe`, OLD);
+      put(`${folder}/Sentinel/resources/app.asar`, OLD, `\0binary${JSON.stringify({ root: from })}\0`);
+    };
+    expect(findApp(root, env)).toBeUndefined();
+    install('local/Programs', join(root, 'another'));
+    expect(findApp(root, env)).toBeUndefined();
+    install('pf', root);
+    expect(findApp(`${root}/`, env)).toBe(join(root, 'pf', 'Sentinel', 'Sentinel.exe'));
   });
 });

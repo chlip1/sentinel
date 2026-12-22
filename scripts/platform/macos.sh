@@ -10,8 +10,23 @@ SPEECH=speech/service.py
 # platform_notify <title> <text> <sound>
 platform_notify() { osascript -e "display notification \"$2\" with title \"$1\" sound name \"$3\"" 2>/dev/null; }
 
-# platform_open_window <url>: Chrome without the browser bars when it is installed, otherwise the default browser
+# platform_app: the desktop app, when one is installed that was packed from this checkout. The app opens the Sentinel
+# in its sentinel-root.json, so for any other checkout (a test instance, a worktree) it would show the wrong one.
+platform_app() {
+  local app
+  for app in "$HOME/Applications/Sentinel.app" /Applications/Sentinel.app; do
+    LC_ALL=C grep -aqF "{\"root\":\"$DIR\"}" "$app/Contents/Resources/app.asar" 2>/dev/null && { echo "$app"; return 0; }
+  done
+  return 1
+}
+
+# platform_open_window <url> [browser]: the desktop app when it is installed, unless the browser is asked for; then
+# Chrome without the browser bars, otherwise the default browser
 platform_open_window() {
+  local app
+  if [[ "$2" != browser ]] && app="$(platform_app)"; then
+    open "$app" && return
+  fi
   if [ -d "/Applications/Google Chrome.app" ]; then
     open -na "Google Chrome" --args --app="$1" --window-size=1512,945
   else
