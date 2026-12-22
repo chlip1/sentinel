@@ -38,6 +38,25 @@ context keeps the name `notifyMac`, so existing modules work; it calls the adapt
   changed through the system's password prompt. Windows has no such place in the adapter yet, so `terminal` is `null`
   there and the switch in the configuration does nothing.
 
+## Starting and stopping on a Mac
+
+`bin/sentinel` and `bin/self-restart` also work with the bare `PATH` launchd gives, where the Node of nvm or Homebrew is
+missing. What they do is in `scripts/platform/macos.sh`:
+
+- **Node** is looked for once, before anything else: on the `PATH`, in the `PATH` of the login shell (when there is no
+  terminal), the one the running server uses, then the usual folders of nvm, Volta and Homebrew. It has to be version 22
+  or newer. The folder it is in goes on the `PATH`, so `npm` and the server have it too. `SENTINEL_NODE` names one, and
+  then no other is tried. Without a Node nothing is stopped: the log and a notification say so.
+- **Which processes are stopped:** a Node process whose script is `dist/server/index.js` (or the login item's script) of
+  this very checkout. A relative path (`npm start`, `node dist/server/index.js`) is resolved against the folder the
+  process runs in, so a server in another folder, or a command that only mentions the path, stays.
+- **After the start** `scripts/start-server.mjs` waits up to 30 seconds for an answer on the port. When none comes, or
+  the server ends before, the log has the reason and a notification says it failed. `self-restart` also reads the
+  configuration before it stops the old server, so a mistake in it leaves that one running.
+
+On Windows the check after the start is the same. A server started there with a relative path is still not found by
+`stop`, because Windows does not tell which folder a process runs in.
+
 ## Start at login
 
 Off by default. `sentinel autostart on` makes Sentinel start by itself after the owner logs in to the Mac and keeps it
@@ -83,6 +102,7 @@ does not start anything by itself, and only one process starts servers at a time
   on for this checkout, otherwise as before.
 - `bin/self-restart` builds, stops the script and the server, waits until both are gone, then kickstarts the job, so
   the new server runs under launchd again. Its own process is detached, so launchd does not end it with the old job.
+  [More about it](#starting-and-stopping-on-a-mac).
 - `on` while a Sentinel started by hand runs leaves it alone (the script sees it answering and ends); launchd takes
   over after `sentinel restart` or the next login. `off` unloads the job, which ends the server it runs, and then
   starts the server again as an ordinary process, so Sentinel keeps running.

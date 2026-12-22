@@ -1,26 +1,36 @@
 #!/bin/zsh
-# A restart Sentinel asks for itself: a detached process, no new window. It builds first and restarts only when
-# there is something to run; a failed build keeps the running server untouched.
+# A restart Sentinel asks for itself: a detached process, no new window. It finds Node, builds and reads the
+# configuration first and restarts only when there is something to run; until then a failure keeps the running server
+# untouched. Every failure goes to the log and ends with a notification.
 DIR="${0:A:h:h}"
-source "$DIR/scripts/locale.sh"
 source "$DIR/scripts/platform/macos.sh"
-PROCESS="$DIR/(dist/server/index\.js|server/index\.mjs)"
+platform_find_node
+source "$DIR/scripts/locale.sh"
 LOG="$DIR/data/sentinel.log"
+mkdir -p "$DIR/data"
+
+# fail <line for the log> <text of the notification>
+fail() {
+  echo "$(date -u +%FT%TZ) [self-restart] $1" >> "$LOG"
+  echo "$2" >&2
+  platform_notify "$T_RESTART_TITLE" "$2" Basso
+  exit 1
+}
+
+[[ -n "$NODE" ]] || fail "no Node 22 or newer found (PATH=$PATH), the running server was not touched" "$T_NO_NODE"
 if [[ "$1" != "--run" ]]; then
-  node -e 'require("child_process").spawn(process.argv[1],["--run"],{detached:true,stdio:"ignore"}).unref()' "${0:A}"
+  "$NODE" -e 'require("child_process").spawn(process.argv[1],["--run"],{detached:true,stdio:"ignore"}).unref()' "${0:A}"
   echo "$T_RESTART_SOON"
   exit 0
 fi
 sleep "${SENTINEL_RESTART_DELAY:-20}"
-"$DIR/scripts/ensure-build.sh" >> "$LOG" 2>&1
-if [[ $? -ne 0 ]]; then
-  echo "$(date -u +%FT%TZ) [self-restart] build failed, Sentinel keeps running the previous version" >> "$LOG"
-  platform_notify "$T_RESTART_TITLE" "$T_RESTART_FAILED" Basso
-  exit 1
-fi
-# The login item's script ends with the server (code 0), so launchd does not start a second one; it starts the new
-# version below, instead of this script, when the login item is on.
-platform_stop "$SUPERVISOR|$PROCESS"
-for i in {1..40}; do platform_is_running "$SUPERVISOR|$PROCESS|$DIR/speech/service.py" || break; sleep 0.5; done
-platform_autostart_start >> "$LOG" 2>&1 && exit 0
-cd "$DIR" && exec nohup node "$DIR/dist/server/index.js" >> "$LOG" 2>&1
+"$DIR/scripts/ensure-build.sh" >> "$LOG" 2>&1 \
+  || fail "build failed, Sentinel keeps running the previous version" "$T_RESTART_FAILED"
+"$NODE" "$DIR/scripts/start-server.mjs" check >> "$LOG" 2>&1 \
+  || fail "the configuration cannot be read, the running server was not touched" "$T_CONFIG_FAILED"
+# The login item's script ends with the server (code 0), so launchd does not start a second one; start-server.mjs
+# starts the new version through the login item when it is on.
+platform_stop
+platform_wait_stopped || fail "the running server did not stop, no new one was started" "$T_STOP_FAILED"
+platform_wait_speech
+"$NODE" "$DIR/scripts/start-server.mjs" >> "$LOG" 2>&1 || fail "the new server does not answer" "$T_START_FAILED"

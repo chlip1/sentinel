@@ -1,6 +1,6 @@
 // sentinel autostart on | off | status: Sentinel starting by itself after the owner logs in, through the adapter of
-// this system (scripts/platform/macos-launchd.mjs on a Mac). `start` is for bin/sentinel and bin/self-restart: it
-// starts the login item now and exits with 0, or with 3 when there is none for this checkout.
+// this system (scripts/platform/macos-launchd.mjs on a Mac). `start` is for scripts/start-server.mjs: it starts
+// the login item now and gives 0, or 3 when there is none for this checkout.
 import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
