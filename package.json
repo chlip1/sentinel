@@ -2,7 +2,7 @@
   "name": "sentinel",
   "private": true,
   "license": "Apache-2.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local voice assistant: one continuous Claude Code session plus a team of background agents.",
   "type": "module",
   "engines": {
