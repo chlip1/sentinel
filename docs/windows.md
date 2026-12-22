@@ -112,6 +112,10 @@ Type the whole name with the extension: `bin\sentinel` alone is the script for t
 | `.\bin\sentinel.ps1 logs`    | follows `data\sentinel.log`; <kbd>Ctrl</kbd>+<kbd>C</kbd> ends it     |
 | `.\bin\self-restart.ps1`     | for Sentinel itself: a restart in 20 seconds, only after a good build |
 
+When the packed [desktop app](desktop.md) of this checkout is in `%LOCALAPPDATA%\Programs\Sentinel` or
+`%ProgramFiles%\Sentinel` (the folder with `Sentinel.exe` and `resources`), `sentinel.ps1` opens it instead of the
+browser; `--browser` or `$env:SENTINEL_WINDOW = 'browser'` brings the browser back.
+
 For a shorter name add this to the file `$PROFILE` points to (`.cmd` works too):
 `function senti { & C:\code\sentinel\bin\sentinel.ps1 @args }`.
 
@@ -167,7 +171,7 @@ of `data\sentinel.log`.
 - [ ] 24. The [desktop app](desktop.md): `npm run desktop`, the icon in the tray,
       <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> in another program, the microphone.
 - [ ] 25. `npm run desktop:pack`, starting the packed app (SmartScreen may warn, the app is not signed) and starting it
-      with the system.
+      with the system. Copied to `%LOCALAPPDATA%\Programs\Sentinel`, it opens from `.\bin\sentinel.ps1`.
 - [ ] 26. For developers: `npm run check`, and the speech tests with
       `.venv\Scripts\python -m unittest discover -s speech\tests -t speech`.
 

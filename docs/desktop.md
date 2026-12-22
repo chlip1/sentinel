@@ -28,6 +28,10 @@ The app is only the shell: the window and the server come from the Sentinel fold
 nothing to reinstall. Pack it again after a change in `packages/desktop` or after moving that folder: quit the app from
 the icon's menu, delete the old `Sentinel.app` and copy the new one.
 
+Once it is in `/Applications` or `~/Applications`, `bin/sentinel` opens the app instead of Chrome, but only for the
+Sentinel folder it was packed from: a test instance or another checkout still opens in the browser. To get the browser
+anyway, run `bin/sentinel --browser` (also `start --browser` and `restart --browser`) or set `SENTINEL_WINDOW=browser`.
+
 To remove it, turn off starting with the system, quit the app, and delete `Sentinel.app` and
 `~/Library/Application Support/Sentinel`. Your conversations and settings stay in the Sentinel folder.
 

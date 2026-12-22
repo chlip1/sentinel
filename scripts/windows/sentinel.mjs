@@ -1,5 +1,6 @@
 // sentinel [start | stop | restart | logs | <private command>] on Windows, started by bin/sentinel.ps1 and .cmd.
-// The same steps as bin/sentinel (zsh) on a Mac.
+// The same steps as bin/sentinel (zsh) on a Mac. `--browser`, also after start and restart, or SENTINEL_WINDOW=browser
+// opens the browser even when the desktop app is installed.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +14,9 @@ import { followLog, openWindow, stopServers } from './system.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const text = messages(ROOT);
-const [command = 'start', ...rest] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const [command = 'start', ...rest] = args[0] === '--browser' ? ['start', ...args] : args;
+const browserOnly = rest[0] === '--browser' || process.env.SENTINEL_WINDOW === 'browser';
 
 /** `<private>/bin/<name>.mjs` runs in Node, `<name>.ps1` in PowerShell. */
 function privateCommand(name, url) {
@@ -52,7 +55,7 @@ async function main() {
       return 1;
     }
   }
-  openWindow(url);
+  openWindow(url, ROOT, browserOnly);
   console.log(`Sentinel: ${url}  (sentinel stop | sentinel logs | sentinel restart)`);
   return 0;
 }

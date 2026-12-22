@@ -1,5 +1,6 @@
 #!/bin/zsh
 # sentinel [start | stop | restart | logs | autostart on|off|status | <private command>]
+# `sentinel --browser`, also after start and restart, or SENTINEL_WINDOW=browser: the browser, not the desktop app.
 DIR="${0:A:h:h}"
 source "$DIR/scripts/platform/macos.sh"
 platform_find_node
@@ -17,6 +18,11 @@ fail() {
   exit 1
 }
 
+WINDOW="$SENTINEL_WINDOW"
+unset SENTINEL_WINDOW
+[[ "$1" == --browser ]] && set -- start "$@"
+[[ "$1" == (start|restart) && "$2" == --browser ]] && WINDOW=browser
+
 case "$1" in
   stop)
     platform_stop && echo "$T_STOPPED" || echo "$T_NOT_RUNNING"
@@ -33,7 +39,7 @@ case "$1" in
   restart)
     "$0" stop
     platform_wait_stopped || fail "$T_STOP_FAILED"
-    exec "$0" ;;
+    SENTINEL_WINDOW="$WINDOW" exec "$0" ;;
 esac
 
 "$DIR/scripts/ensure-build.sh"
@@ -58,5 +64,5 @@ if ! running; then
   "$NODE" "$DIR/scripts/start-server.mjs" >> "$LOG" 2>&1 || fail "$T_START_FAILED"
 fi
 
-platform_open_window "$URL"
+platform_open_window "$URL" "$WINDOW"
 echo "Sentinel: $URL  (sentinel stop | sentinel logs | sentinel restart)"

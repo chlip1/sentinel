@@ -1,7 +1,7 @@
 // What the `sentinel` command needs from Windows: finding and ending the server, opening the window, showing the log.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 import { entry } from '../server-process.mjs';
 
@@ -48,9 +48,32 @@ export function findBrowser(env = process.env) {
   return BROWSERS.flatMap(path => folders.map(folder => join(folder, ...path))).find(existsSync);
 }
 
-export function openWindow(url) {
+/**
+ * The desktop app, when it was put into one of the usual folders for programs and packed from this checkout: the app
+ * opens the Sentinel in its sentinel-root.json, so for another checkout it would show the wrong one.
+ */
+export function findApp(root, env = process.env) {
+  const folders = [env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'Programs'), env.ProgramFiles].filter(Boolean);
+  const packedFrom = JSON.stringify({ root: resolve(root) }).toLowerCase();
+  return folders
+    .map(folder => join(folder, 'Sentinel'))
+    .filter(folder => {
+      const archive = join(folder, 'resources', 'app.asar');
+      return existsSync(archive) && readFileSync(archive).toString('utf8').toLowerCase().includes(packedFrom);
+    })
+    .map(folder => join(folder, 'Sentinel.exe'))
+    .find(existsSync);
+}
+
+/** The desktop app when it is installed, unless `browser` asks for the browser. */
+export function openWindow(url, root, browserOnly = false) {
+  const app = browserOnly ? undefined : findApp(root);
   const browser = findBrowser();
-  const [file, args] = browser ? [browser, [`--app=${url}`, '--window-size=1512,945']] : ['explorer.exe', [url]];
+  const [file, args] = app
+    ? [app, []]
+    : browser
+      ? [browser, [`--app=${url}`, '--window-size=1512,945']]
+      : ['explorer.exe', [url]];
   spawn(file, args, { detached: true, stdio: 'ignore' })
     .on('error', () => {})
     .unref();

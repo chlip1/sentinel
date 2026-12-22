@@ -176,3 +176,27 @@ describe.skipIf(process.platform !== 'darwin')('a failed restart', () => {
     expect(alive(server)).toBe(true);
   }, 30_000);
 });
+
+describe.skipIf(process.platform !== 'darwin')('the window', () => {
+  const install = (from: string) =>
+    put(home, 'Applications/Sentinel.app/Contents/Resources/app.asar', `\0binary${JSON.stringify({ root: from })}\0`);
+  const opened = async (args: string[] = [], extra = {}) => {
+    const before = calls('open').length;
+    expect((await command('sentinel', args, extra)).status).toBe(0);
+    return calls('open').slice(before).trim();
+  };
+
+  it('is the desktop app packed from this checkout, or the browser when asked for', async () => {
+    const app = join(home, 'Applications', 'Sentinel.app');
+    const url = `http://127.0.0.1:${env.FAKE_PORT}`;
+    expect(await opened()).toContain(url);
+    install('/another/sentinel');
+    expect(await opened()).toContain(url);
+    install(root);
+    expect(await opened()).toBe(app);
+    expect(await opened(['restart'])).toBe(app);
+    expect(await opened(['--browser'])).toContain(url);
+    expect(await opened(['restart', '--browser'])).toContain(url);
+    expect(await opened([], { SENTINEL_WINDOW: 'browser' })).toContain(url);
+  }, 60_000);
+});
