@@ -11,3 +11,4 @@ CHANGELOG.md
 *.html
 *.py
 *.svg
+.release-please-manifest.json
