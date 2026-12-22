@@ -64,11 +64,9 @@ switch and the security settings belong together, in this order:
 
 **Before**
 
-1. The history carries no private e-mail address and no secret:
-   `git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u` shows only `noreply` addresses and bots.
-2. `SECURITY.md` has a working e-mail address in place of the placeholder (search for `TODO(owner)`), or the line is
-   removed.
-3. Every pull request, branch and Actions log is one you are happy to publish: they become public with the code.
+1. The history carries no secret (it was scanned before the first public commit); the author address is the
+   maintainer's own and is public on purpose.
+2. Every pull request, branch and Actions log is one you are happy to publish: they become public with the code.
 
 **The switch:** Settings → General → Danger Zone → Change repository visibility → Public.
 

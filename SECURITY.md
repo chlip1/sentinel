@@ -27,16 +27,11 @@ Sentinel runs from a checkout, so a fix reaches you with `git pull` and `bin/sen
 
 **Do not open an issue, a discussion or a pull request with the details.**
 
-1. **GitHub private vulnerability reporting (preferred).** Use **Security → Report a vulnerability** on the
+1. **GitHub private vulnerability reporting.** Use **Security → Report a vulnerability** on the
    [repository page](https://github.com/chlip1/sentinel/security), or go straight to
    [the form](https://github.com/chlip1/sentinel/security/advisories/new). It opens a private advisory that only you and
    the maintainer see, and the fix can be prepared there.
-2. **E-mail.** If you cannot use GitHub, write to the security address:
-   <!-- TODO(owner): put a dedicated security alias here (not a personal inbox) before the repository goes public, and
-   remove this comment. Until then the line below stays a placeholder. -->
-   _the address is added before the repository becomes public_. Send only a short description; the details follow in a
-   private advisory the maintainer opens for you.
-3. **Nothing else works?** Open an issue that asks [@chlip1](https://github.com/chlip1) for a private channel, without
+2. **Nothing else works?** Open an issue that asks [@chlip1](https://github.com/chlip1) for a private channel, without
    any details of the problem.
 
 Please include:
