@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04030b">
+<title>Sentinel</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<meta name="sentinel-build" content="">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Sentinel">
+<link rel="stylesheet" href="/vendor/fonts/unbounded/200.css">
+<link rel="stylesheet" href="/vendor/fonts/unbounded/300.css">
+<link rel="stylesheet" href="/vendor/fonts/unbounded/500.css">
+<link rel="stylesheet" href="/vendor/fonts/chakra-petch/400.css">
+<link rel="stylesheet" href="/vendor/fonts/chakra-petch/500.css">
+<link rel="stylesheet" href="/vendor/fonts/chakra-petch/600.css">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body class="noLeft">
+<canvas id="scene"></canvas>
+<div class="labels" id="labels"></div>
+<div class="vignette"></div>
+
+<header class="top">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <div class="mark">
+    <svg class="logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">  <defs>
+    <radialGradient id="sp" cx="47" cy="45" r="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.18" stop-color="#D8FAFF"/>
+      <stop offset="0.45" stop-color="#7FE8FF"/>
+      <stop offset="0.78" stop-color="#6B4CFF"/>
+      <stop offset="1" stop-color="#2A1470"/>
+    </radialGradient>
+    <radialGradient id="atm" cx="60" cy="60" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0.66" stop-color="#7FE8FF" stop-opacity="0"/>
+      <stop offset="0.74" stop-color="#7FE8FF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#8C6BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rg" x1="6" y1="60" x2="114" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF5AD6" stop-opacity="0.15"/>
+      <stop offset="0.3" stop-color="#FF5AD6"/>
+      <stop offset="0.7" stop-color="#C9F7FF"/>
+      <stop offset="1" stop-color="#8C6BFF" stop-opacity="0.15"/>
+    </linearGradient>
+    <clipPath id="back"><rect x="0" y="0" width="120" height="60"/></clipPath>
+    <clipPath id="front"><rect x="0" y="60" width="120" height="60"/></clipPath>
+    <clipPath id="ball"><circle cx="60" cy="60" r="27"/></clipPath>
+    <filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="60" cy="60" r="40" fill="url(#atm)"/>
+  <g transform="rotate(-20 60 60)">
+    <g clip-path="url(#back)">
+      <ellipse cx="60" cy="60" rx="53" ry="12.5" stroke="url(#rg)" stroke-width="2.6" opacity="0.55"/>
+      <ellipse cx="60" cy="60" rx="46" ry="10.5" stroke="url(#rg)" stroke-width="1" opacity="0.35"/>
+    </g>
+    <circle class="moon-back" r="3.4" fill="#FF8AE6" filter="url(#gl)">
+      <animateMotion dur="7s" repeatCount="indefinite" path="M7 60 A53 12.5 0 0 0 113 60 A53 12.5 0 0 0 7 60"/>
+      <animate attributeName="opacity" values="0;0;0.7;0.7" keyTimes="0;0.5;0.5;1" dur="7s" calcMode="discrete" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <circle cx="60" cy="60" r="27" fill="url(#sp)"/>
+  <g clip-path="url(#ball)" opacity="0.25" stroke="#FFFFFF" stroke-width="0.6">
+    <ellipse cx="60" cy="60" rx="27" ry="8"/>
+    <ellipse cx="60" cy="48" rx="23" ry="5.5"/>
+    <ellipse cx="60" cy="72" rx="23" ry="5.5"/>
+    <ellipse cx="60" cy="60" rx="10" ry="27"/>
+  </g>
+  <circle cx="60" cy="60" r="27" stroke="#C9F7FF" stroke-width="0.8" opacity="0.6"/>
+  <g transform="rotate(-20 60 60)" filter="url(#gl)">
+    <g clip-path="url(#front)">
+      <ellipse cx="60" cy="60" rx="53" ry="12.5" stroke="url(#rg)" stroke-width="2.6"/>
+      <ellipse cx="60" cy="60" rx="46" ry="10.5" stroke="url(#rg)" stroke-width="1" opacity="0.6"/>
+    </g>
+    <circle class="moon-front" r="3.6" fill="#FF5AD6">
+      <animateMotion dur="7s" repeatCount="indefinite" path="M7 60 A53 12.5 0 0 0 113 60 A53 12.5 0 0 0 7 60"/>
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="7s" calcMode="discrete" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
+    <span class="word">SENTINEL</span>
+  </div>
+  <div class="right">
+    <button class="state" id="stateBtn" title="{{header.state}}"><span class="sdot"></span><span id="stateText">{{header.connecting}}</span></button>
+    <span class="sep"></span>
+    <button class="icon" id="paletteBtn" title="{{header.commandsTitle}}"><span>{{header.commands}}</span></button>
+    <button class="icon" id="terminalBtn" title="{{header.terminal}}" aria-label="{{header.terminal}}" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 5h18v14H3Z"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></button>
+    <button class="icon" id="settingsBtn" title="{{header.settings}}" aria-label="{{header.settings}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    <span class="sep"></span>
+    <div class="clock" id="clock"></div>
+  </div>
+  <div class="settings" id="settings" hidden>
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <div class="srow"><span class="sl">{{settings.brain}}</span><button class="pill" id="mode"><span class="dot"></span><span>{{settings.brainPill}}</span></button></div>
+    <div class="srow"><span class="sl">{{settings.microphone}}</span><button class="pill" id="micChip"><span class="dot"></span><span>{{settings.microphonePill}}</span></button></div>
+    <div class="srow"><span class="sl">{{settings.input}}</span><select id="micSelect"><option value="">{{settings.inputAutomatic}}</option></select></div>
+    <div class="srow"><span class="sl">{{settings.voice}}</span><button class="pill" id="voiceChip"><span class="dot"></span><span>{{settings.voicePill}}</span></button></div>
+    <div class="srow"><span class="sl">{{settings.timbre}}</span><select id="voiceSelect"></select></div>
+    <div class="srow"><span class="sl">{{settings.language}}</span><select id="languageSelect"></select></div>
+    <div class="srow"><span class="sl">{{settings.briefing}}</span><button class="pill" id="briefChip"><span class="dot"></span><span>—</span></button></div>
+    <div class="srow brief"><span class="sl">{{settings.briefingTime}}</span><input type="time" id="briefTime" step="300" required></div>
+    <div class="srow brief"><span class="sl">{{settings.briefingDays}}</span><span class="days" id="briefDays"></span></div>
+    <div class="srow brief"><span class="sl">{{settings.briefingAloud}}</span><button class="pill" id="briefAloudChip"><span class="dot"></span><span>—</span></button></div>
+    <div class="srow"><span class="sl">{{settings.alerts}}</span><button class="pill" id="alertChip"><span class="dot"></span><span>—</span></button></div>
+    <div class="srow"><span class="sl">{{settings.parallel}}</span><select id="parallelSelect"></select></div>
+    <div class="srow"><span class="sl">{{settings.recognition}}</span><span class="pill" id="speechChip"><span class="dot"></span><span>{{settings.recognitionPill}}</span></span></div>
+    <div class="srow" hidden><span class="sl">{{settings.autostart}}</span><span class="pill" id="autostartChip"><span class="dot"></span><span>—</span></span></div>
+    <div class="shint" id="autostartHint" hidden></div>
+    <div class="sactions"><button class="link" id="historyBtn">{{settings.history}}</button><button class="link" id="terminalLink" hidden>{{settings.terminal}}</button><button class="link" id="newSession">{{settings.newConversation}}</button></div>
+  </div>
+</header>
+
+<aside class="side left">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <section class="worth">
+    <div class="kicker">{{views.worth}}</div>
+    <div class="big" id="total">—</div>
+    <div class="sub" id="day"></div>
+    <div class="meta" id="worthMeta"></div>
+    <canvas id="spark" height="80"></canvas>
+    <div class="sparkLegend" id="sparkLegend"></div>
+  </section>
+  <nav class="tabs ltabs" id="ltabs">
+    <button data-ltab="pos" class="on">{{portfolio.positions}}</button>
+    <button data-ltab="alloc">{{portfolio.allocation}}</button>
+    <button data-ltab="btc" hidden>Bitcoin</button>
+    <button data-ltab="stats">{{portfolio.results}}</button>
+    <button data-ltab="prs" hidden>{{views.prs}}</button>
+  </nav>
+  <section class="pane lpane" data-lpane="pos">
+    <div class="sortbar" id="sortbar"><span>{{portfolio.sort}}</span><button data-sort="value" class="on">{{portfolio.sortValue}}</button><button data-sort="day">{{portfolio.sortDay}}</button><button data-sort="pnl">{{portfolio.sortResult}}</button><span class="hint" id="posHint"></span></div>
+    <div class="poslist" id="positions"></div>
+  </section>
+  <section class="pane lpane" data-lpane="stats" hidden>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="pane lpane" data-lpane="alloc" hidden>
+    <div class="alloc" id="allocBar"></div>
+    <div class="rows" id="allocRows"></div>
+  </section>
+  <section class="pane lpane" data-lpane="btc" id="btcPanel" hidden>
+    <div class="btc" id="btc"></div>
+  </section>
+  <section class="pane lpane prPane" data-lpane="prs" hidden>
+    <div id="prPane"></div>
+  </section>
+</aside>
+
+<aside class="side right">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <div hidden><span id="teamHint"></span><div id="team"></div></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="todo" class="on">{{views.todo}}</button>
+    <button data-tab="queue">{{views.queue}}</button>
+    <button data-tab="habits" hidden>{{views.habits}}</button>
+    <button data-tab="proj">{{views.proj}}</button>
+    <button data-tab="work">{{views.work}}</button>
+    <button data-tab="notes">{{views.notes}}</button>
+  </nav>
+  <section class="todoPanel pane" data-pane="todo">
+    <span hidden id="todoHint"></span>
+    <form id="todoForm" class="todoAdd" autocomplete="off"><span class="plus">+</span><input id="todoInput" placeholder="{{todos.placeholder}}"></form>
+    <ul class="todos" id="todos"></ul>
+    <div class="reminders" id="reminders"></div>
+  </section>
+  <section class="pane queuePanel" data-pane="queue" hidden>
+    <div id="queuePane"></div>
+  </section>
+  <section class="pane habitPane" data-pane="habits" hidden>
+    <div id="habitPane"></div>
+  </section>
+  <section class="pane workPane" data-pane="work" hidden>
+    <ol class="worklog" id="worklog"></ol>
+  </section>
+  <section class="pane workPane" data-pane="notes" hidden>
+    <ul class="notes" id="notes"></ul>
+  </section>
+  <section class="pane projectPane" data-pane="project" hidden>
+    <div class="projsel" id="projsel"></div>
+    <div id="projectPane"></div>
+  </section>
+</aside>
+
+<div class="hud" id="hud" hidden>
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <div class="hudHead"><h3 id="hudTitle"></h3><button class="x" id="hudClose" title="{{card.close}}">×</button></div>
+  <div class="hudBody" id="hudBody"></div>
+</div>
+
+<section class="deck" id="agentDeck" hidden aria-label="{{deck.label}}"></section>
+
+<main class="talk">
+  <div class="attached" id="attached" hidden></div>
+  <div class="you" id="you"></div>
+  <div class="reply" id="reply"></div>
+</main>
+
+<footer class="dock">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <form class="ask" id="ask" autocomplete="off">
+    <span class="mic" id="micDot" title="{{dock.micHint}}"></span>
+    <input id="input" placeholder="{{dock.placeholder}}" spellcheck="false">
+    <button type="submit">{{dock.send}}</button>
+  </form>
+</footer>
+
+<div class="gate" id="gate">
+  <div class="gateInner">
+    <button id="wake" class="wakeLogo" disabled aria-label="{{gate.wake}}">
+      <span class="wave"></span><span class="wave w2"></span><span class="wave w3"></span>
+      <svg class="gateLogo" viewBox="0 0 120 120" fill="none" aria-hidden="true">  <defs>
+    <radialGradient id="sp" cx="47" cy="45" r="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.18" stop-color="#D8FAFF"/>
+      <stop offset="0.45" stop-color="#7FE8FF"/>
+      <stop offset="0.78" stop-color="#6B4CFF"/>
+      <stop offset="1" stop-color="#2A1470"/>
+    </radialGradient>
+    <radialGradient id="atm" cx="60" cy="60" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0.66" stop-color="#7FE8FF" stop-opacity="0"/>
+      <stop offset="0.74" stop-color="#7FE8FF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#8C6BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rg" x1="6" y1="60" x2="114" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF5AD6" stop-opacity="0.15"/>
+      <stop offset="0.3" stop-color="#FF5AD6"/>
+      <stop offset="0.7" stop-color="#C9F7FF"/>
+      <stop offset="1" stop-color="#8C6BFF" stop-opacity="0.15"/>
+    </linearGradient>
+    <clipPath id="back"><rect x="0" y="0" width="120" height="60"/></clipPath>
+    <clipPath id="front"><rect x="0" y="60" width="120" height="60"/></clipPath>
+    <clipPath id="ball"><circle cx="60" cy="60" r="27"/></clipPath>
+    <filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="60" cy="60" r="40" fill="url(#atm)"/>
+  <g transform="rotate(-20 60 60)">
+    <g clip-path="url(#back)">
+      <ellipse cx="60" cy="60" rx="53" ry="12.5" stroke="url(#rg)" stroke-width="2.6" opacity="0.55"/>
+      <ellipse cx="60" cy="60" rx="46" ry="10.5" stroke="url(#rg)" stroke-width="1" opacity="0.35"/>
+    </g>
+    <circle class="moon-back" r="3.4" fill="#FF8AE6" filter="url(#gl)">
+      <animateMotion dur="7s" repeatCount="indefinite" path="M7 60 A53 12.5 0 0 0 113 60 A53 12.5 0 0 0 7 60"/>
+      <animate attributeName="opacity" values="0;0;0.7;0.7" keyTimes="0;0.5;0.5;1" dur="7s" calcMode="discrete" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <circle cx="60" cy="60" r="27" fill="url(#sp)"/>
+  <g clip-path="url(#ball)" opacity="0.25" stroke="#FFFFFF" stroke-width="0.6">
+    <ellipse cx="60" cy="60" rx="27" ry="8"/>
+    <ellipse cx="60" cy="48" rx="23" ry="5.5"/>
+    <ellipse cx="60" cy="72" rx="23" ry="5.5"/>
+    <ellipse cx="60" cy="60" rx="10" ry="27"/>
+  </g>
+  <circle cx="60" cy="60" r="27" stroke="#C9F7FF" stroke-width="0.8" opacity="0.6"/>
+  <g transform="rotate(-20 60 60)" filter="url(#gl)">
+    <g clip-path="url(#front)">
+      <ellipse cx="60" cy="60" rx="53" ry="12.5" stroke="url(#rg)" stroke-width="2.6"/>
+      <ellipse cx="60" cy="60" rx="46" ry="10.5" stroke="url(#rg)" stroke-width="1" opacity="0.6"/>
+    </g>
+    <circle class="moon-front" r="3.6" fill="#FF5AD6">
+      <animateMotion dur="7s" repeatCount="indefinite" path="M7 60 A53 12.5 0 0 0 113 60 A53 12.5 0 0 0 7 60"/>
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="7s" calcMode="discrete" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
+    </button>
+    <div class="gateTitle">SENTINEL</div>
+    <div class="bootbar"><div class="track"><i id="bootFill"></i></div><div class="bootText" id="gateSub">{{gate.starting}}</div></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="palette" id="palette" hidden>
+  <div class="pbox">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <input id="paletteInput" placeholder="{{palette.placeholder}}" autocomplete="off" spellcheck="false">
+    <ul id="paletteList"></ul>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" hidden>
+  <div class="hudHead"><h3>{{history.title}}</h3><button class="x" id="drawerClose">×</button></div>
+  <div class="hudBody history" id="historyBody"></div>
+</aside>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <div class="hudHead"><h3 id="modalTitle"></h3><button class="x" id="modalClose">×</button></div>
+    <div class="hudBody" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="/vendor/ort/ort.wasm.min.js"></script>
+<script src="/vendor/vad/bundle.min.js"></script>
+<script type="module" src="/main.js"></script>
+</body>
+</html>

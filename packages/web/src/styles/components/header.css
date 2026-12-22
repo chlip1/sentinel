@@ -1,0 +1,260 @@
+/* The header: logo, state button, command button and clock. */
+
+.top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 28px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 14px;
+  letter-spacing: 0.5em;
+  color: var(--holo);
+  text-shadow: 0 0 18px rgba(166, 240, 255, 0.6);
+}
+
+.glyph {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--holo);
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 12px var(--holo),
+    inset 0 0 6px var(--holo);
+}
+
+.status {
+  display: flex;
+  gap: 4px;
+  margin-left: 18px;
+}
+
+.top .right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.clock {
+  font-family: var(--display);
+  font-weight: 200;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+body:not(.awake) .labels,
+body:not(.awake) .side,
+body:not(.awake) .talk,
+body:not(.awake) .status,
+body:not(.awake) .top .right {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mark .logo {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+
+.mark .word {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 13px;
+  letter-spacing: 0.55em;
+  color: #eaf9ff;
+  text-shadow: 0 0 16px rgba(166, 240, 255, 0.55);
+}
+
+.top .right {
+  gap: 14px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: none;
+  font-family: var(--tech);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.sdot {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--faint);
+}
+
+.state.ok .sdot {
+  background: var(--holo);
+  box-shadow: 0 0 12px var(--holo);
+}
+
+.state.busy .sdot {
+  background: var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+  animation: beat 1s ease-in-out infinite;
+}
+
+.state.err .sdot {
+  background: var(--loss);
+  box-shadow: 0 0 12px var(--loss);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--holo-faint);
+  background: rgba(166, 240, 255, 0.03);
+  color: var(--dim);
+  font-family: var(--tech);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+.icon:hover,
+.icon.open {
+  color: var(--holo);
+  border-color: var(--holo-dim);
+  box-shadow: 0 0 16px rgba(166, 240, 255, 0.2);
+}
+
+.mark .logo {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 0 10px rgba(140, 160, 255, 0.55));
+}
+
+body:not(.awake) .top .mark {
+  opacity: 0;
+}
+
+.top .mark {
+  transition: opacity 900ms ease;
+}
+
+.top {
+  top: 12px;
+  left: 22px;
+  right: 22px;
+  height: 48px;
+  padding: 0 20px 0 16px;
+  background:
+    linear-gradient(90deg, rgba(166, 240, 255, 0.05), transparent 30%, transparent 70%, rgba(140, 107, 255, 0.05)),
+    linear-gradient(170deg, rgba(14, 20, 42, 0.88), rgba(10, 7, 28, 0.9));
+  border: 1px solid rgba(166, 240, 255, 0.14);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.4),
+    inset 0 0 40px rgba(120, 140, 255, 0.04);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.top .c {
+  width: 10px;
+  height: 10px;
+}
+
+.mark {
+  gap: 14px;
+}
+
+.mark .logo {
+  width: 34px;
+  height: 34px;
+}
+
+.mark .word {
+  font-size: 13px;
+  letter-spacing: 0.5em;
+}
+
+.top .right {
+  gap: 4px;
+  height: 100%;
+}
+
+.top .sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 12px;
+  background: rgba(166, 240, 255, 0.14);
+}
+
+.top .icon,
+.top .state {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  clip-path: none;
+  box-shadow: none;
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.top .icon:hover,
+.top .icon.open,
+.top .state:hover {
+  color: var(--holo);
+  text-shadow: 0 0 12px rgba(166, 240, 255, 0.6);
+  box-shadow: none;
+}
+
+.top .icon.open {
+  box-shadow: inset 0 -2px 0 var(--holo);
+}
+
+.top .state {
+  color: var(--dim);
+}
+
+.top .clock {
+  font-size: 14px;
+  color: var(--dim);
+  min-width: 170px;
+  text-align: right;
+}
+
+body:not(.awake) .top {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body:not(.awake) .top .c {
+  opacity: 0;
+}
+
+#stateBtn {
+  min-width: 176px;
+  white-space: nowrap;
+}

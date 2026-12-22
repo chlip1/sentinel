@@ -1,0 +1,20 @@
+{
+  "name": "@sentinel/server",
+  "private": true,
+  "type": "module",
+  "description": "Sentinel server: HTTP and WebSocket for the window, the brain session, background agents, speech and modules.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@shared/protocol": "*",
+    "@simplewebauthn/server": "^14.2.1",
+    "node-pty": "^1.1.0",
+    "web-push": "^4.0.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.1"
+  }
+}

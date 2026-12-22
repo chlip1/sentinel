@@ -1,0 +1,223 @@
+/* The 3D scene canvas, vignette and the agent labels that float over it. */
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 65% at 50% 46%, transparent 40%, rgba(4, 3, 11, 0.55) 75%, rgba(4, 3, 11, 0.92)),
+    linear-gradient(90deg, rgba(4, 3, 11, 0.75), transparent 26%, transparent 74%, rgba(4, 3, 11, 0.75));
+}
+
+.vignette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+
+.labels {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.alabel {
+  --c: var(--holo);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  padding-left: 22px;
+  margin-top: -9px;
+  font-family: var(--tech);
+  white-space: nowrap;
+  transition: opacity 400ms;
+  text-shadow:
+    0 0 4px #04030b,
+    0 0 10px #04030b,
+    0 1px 2px #000;
+}
+
+.alabel::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 9px;
+  width: 10px;
+  height: 1px;
+  background: var(--c);
+  opacity: 0.7;
+}
+
+.alabel b {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c);
+  text-shadow:
+    0 0 4px #04030b,
+    0 0 12px color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+.alabel .role {
+  font-size: 11px;
+  color: var(--faint);
+  letter-spacing: 0.04em;
+}
+
+.alabel .act {
+  font-size: 12px;
+  color: var(--text);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 0 4px #04030b,
+    0 0 8px #04030b,
+    0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+.alabel .act:empty {
+  display: none;
+}
+
+.alabel.busy .role {
+  display: none;
+}
+
+.alabel.fresh .act {
+  color: var(--gain);
+}
+
+.alabel.queued .act {
+  color: var(--amber);
+}
+
+.labels,
+.side,
+.talk,
+.status,
+.top .right {
+  transition: opacity 900ms ease;
+}
+
+.alabel.flip {
+  justify-items: end;
+  padding-left: 0;
+  padding-right: 22px;
+  text-align: right;
+}
+
+.alabel.flip::before {
+  left: auto;
+  right: 8px;
+}
+
+.vignette {
+  background: radial-gradient(ellipse 60% 60% at 50% 46%, transparent 45%, rgba(4, 3, 11, 0.6) 85%);
+}
+
+.alabel {
+  padding: 6px 10px 6px 12px;
+  margin-left: 16px;
+  margin-top: -16px;
+  gap: 2px;
+  background: rgba(8, 10, 24, 0.82);
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-left: 2px solid var(--c);
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.45),
+    0 0 18px color-mix(in srgb, var(--c) 18%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: none;
+}
+
+.alabel::before {
+  left: -17px;
+  top: 15px;
+  width: 15px;
+}
+
+.alabel b {
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  text-shadow: none;
+}
+
+.alabel .role {
+  font-size: 11.5px;
+  color: rgba(226, 238, 255, 0.72);
+}
+
+.alabel .act {
+  font-size: 12px;
+  color: #f2f8ff;
+  text-shadow: none;
+}
+
+.alabel.busy {
+  background: color-mix(in srgb, var(--c) 16%, rgba(8, 10, 24, 0.88));
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.45),
+    0 0 26px color-mix(in srgb, var(--c) 40%, transparent);
+}
+
+.alabel.flip {
+  margin-left: -16px;
+  padding: 6px 12px 6px 10px;
+  border-left: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-right: 2px solid var(--c);
+}
+
+.alabel.flip::before {
+  left: auto;
+  right: -17px;
+}
+
+.alabel {
+  width: 196px;
+  box-sizing: border-box;
+}
+
+.alabel b,
+.alabel .role,
+.alabel .act {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alabel .act {
+  max-width: none;
+  font-size: 11.5px;
+}
+
+.alabel.busy .role {
+  display: none;
+}
+
+.alabel.fresh .role,
+.alabel.queued .role {
+  display: none;
+}
+
+.alabel {
+  min-height: 46px;
+}

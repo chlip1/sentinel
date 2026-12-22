@@ -1,0 +1,3 @@
+#!/bin/sh
+# e2e stand-in for macOS notifications and AppleScript: does nothing.
+exit 0

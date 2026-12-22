@@ -1,0 +1,299 @@
+/* Side panels: frame, tabs, panes, hide and full-screen buttons. */
+
+.side {
+  position: fixed;
+  top: 84px;
+  bottom: 28px;
+  width: min(300px, 22vw);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  overflow: hidden;
+}
+
+.side.left {
+  left: 30px;
+}
+
+.side.right {
+  right: 30px;
+}
+
+.side section {
+  position: relative;
+}
+
+@media (max-width: 1250px) {
+  .side {
+    width: 250px;
+  }
+  .talk {
+    width: min(620px, 50vw);
+  }
+}
+
+.side.right {
+  width: min(340px, 24vw);
+}
+
+.side {
+  top: 72px;
+  bottom: 22px;
+  padding: 22px 22px 20px;
+  background:
+    linear-gradient(180deg, rgba(166, 240, 255, 0.05), transparent 120px),
+    linear-gradient(170deg, rgba(14, 20, 42, 0.88), rgba(10, 7, 28, 0.9));
+  border: 1px solid rgba(166, 240, 255, 0.14);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 0 60px rgba(120, 140, 255, 0.05);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.side.left {
+  left: 22px;
+  width: min(330px, 24vw);
+}
+
+.side.right {
+  right: 22px;
+  width: min(370px, 26vw);
+  gap: 18px;
+}
+
+.side .c {
+  z-index: 1;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid rgba(166, 240, 255, 0.1);
+  margin: -4px -4px 0;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 8px 4px 10px;
+  border: 0;
+  background: none;
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  position: relative;
+}
+
+.tabs button:hover {
+  color: var(--dim);
+}
+
+.tabs button.on {
+  color: var(--holo);
+  text-shadow: 0 0 12px rgba(166, 240, 255, 0.6);
+}
+
+.tabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -1px;
+  height: 2px;
+  background: var(--holo);
+  box-shadow: 0 0 10px var(--holo);
+}
+
+.pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pane[hidden] {
+  display: none;
+}
+
+.side {
+  top: 72px;
+}
+
+.tabs button {
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+.tabs button {
+  white-space: nowrap;
+}
+
+.side.left {
+  gap: 14px;
+}
+
+.side.left,
+.side.right {
+  width: min(350px, 25vw);
+}
+
+.tabs button {
+  padding-left: 2px;
+  padding-right: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+
+.tabs button {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.tabs button {
+  letter-spacing: 0.04em;
+  font-size: 11.5px;
+}
+
+.sidebtns {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  z-index: 2;
+}
+
+.sidebtns button,
+.sideback {
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 5px;
+}
+
+.sidebtns button:hover,
+.sideback:hover {
+  color: var(--holo);
+}
+
+.side.gone {
+  display: none;
+}
+
+.side.full.left,
+.side.full.right {
+  left: 22px;
+  right: 22px;
+  width: auto;
+  z-index: 8;
+  background: rgba(10, 8, 28, 0.97);
+}
+
+.sideback {
+  position: fixed;
+  top: 50%;
+  z-index: 4;
+  padding: 18px 8px;
+  border: 1px solid rgba(166, 240, 255, 0.2);
+  background: rgba(14, 20, 42, 0.9);
+  font-size: 18px;
+}
+
+.sideback.left {
+  left: 0;
+}
+
+.sideback.right {
+  right: 0;
+}
+
+.sideback[hidden] {
+  display: none;
+}
+
+.sidebtns {
+  top: -1px;
+  right: 8px;
+  gap: 6px;
+}
+
+.sidebtns button {
+  width: 26px;
+  height: 22px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--holo);
+  border: 1px solid rgba(166, 240, 255, 0.3);
+  background: rgba(166, 240, 255, 0.08);
+}
+
+.sidebtns button:hover {
+  background: rgba(166, 240, 255, 0.22);
+}
+
+.sideback {
+  color: var(--holo);
+  font-size: 26px;
+  padding: 26px 11px;
+  border-color: rgba(166, 240, 255, 0.45);
+}
+
+.sidebtns {
+  top: 10px;
+  right: 12px;
+}
+
+.side.left,
+.side.right {
+  padding-top: 44px;
+}
+
+/* Module panels: the left panel holds the portfolio and pull requests; with neither there is none */
+
+body.noWorth .side.left .worth,
+body.noWorth .ltabs,
+body.noLeft .side.left,
+body.noLeft .sideback.left,
+.tabs button[hidden],
+.srow[hidden] {
+  display: none !important;
+}
+
+/* With both the portfolio and pull requests the left panel has five tabs */
+
+body:not(.mobile) .ltabs:has(> [data-ltab='prs']:not([hidden])) button {
+  padding-left: 0;
+  padding-right: 0;
+  letter-spacing: 0;
+}
+
+/* Narrow windows: the panels are 250px, so the tabs get tighter and scroll sideways rather than cut the last one */
+
+@media (max-width: 1250px) {
+  body:not(.mobile) .tabs {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 1px;
+    scrollbar-width: none;
+  }
+  body:not(.mobile) .tabs button {
+    flex: 1 0 auto;
+    padding-left: 1px;
+    padding-right: 1px;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 1000px) {
+  body:not(.mobile) .tabs button {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}

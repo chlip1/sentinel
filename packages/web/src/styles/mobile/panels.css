@@ -1,0 +1,200 @@
+/* Phone: panels as cards with lists, big titles, section headers, add fields and empty states. */
+
+/* panels (cards with lists) */
+body.mobile .side {
+  order: 5;
+  position: relative !important;
+  inset: auto !important;
+  width: auto !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 -10px;
+  padding: 0 14px 20px !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  scrollbar-width: none;
+}
+
+body.mobile .side.gone {
+  display: flex;
+}
+
+body.mobile .side .pane,
+body.mobile .side .pane > *,
+body.mobile .projectPane > div {
+  flex: none;
+  min-height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+body.mobile .side .pane {
+  display: flex;
+  flex-direction: column;
+}
+
+body.mobile .side .pane[hidden] {
+  display: none;
+}
+
+/* the panel's big title */
+body.mobile .mhead {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px 14px;
+}
+
+body.mobile .mhead h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 26px;
+  letter-spacing: 0.01em;
+  color: #f4faff;
+}
+
+body.mobile .mhead span {
+  font-family: var(--tech);
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+/* list section header */
+body.mobile .side .tgroup,
+body.mobile .side .todos li.tgroup,
+body.mobile .side .kicker,
+body.mobile .mlabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 22px 6px 8px;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: none;
+}
+
+body.mobile .side .tgroup .tnum,
+body.mobile .side .kicker .hint {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+body.mobile .side .tgroup.g-late,
+body.mobile .side .todos li.tgroup.g-late {
+  color: var(--loss);
+}
+
+body.mobile .side .tgroup.g-today,
+body.mobile .side .todos li.tgroup.g-today {
+  color: var(--amber);
+}
+
+/* the “add” field as a card row */
+body.mobile .side .todoAdd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  box-shadow: none;
+}
+
+body.mobile .side .todoAdd:focus-within {
+  border-color: rgba(166, 240, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(166, 240, 255, 0.08);
+}
+
+body.mobile .side .todoAdd .plus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(166, 240, 255, 0.14);
+  color: var(--holo);
+  font-family: var(--tech);
+  font-size: 18px;
+  line-height: 1;
+}
+
+body.mobile .side .todoAdd input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  font-family: var(--body);
+  font-size: 16px; /* iOS does not zoom in at 16 px */
+  color: var(--text);
+}
+
+body.mobile .side .todoAdd input::placeholder {
+  color: var(--faint);
+}
+
+/* empty state */
+body.mobile .side .tempty,
+body.mobile .side .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 22px;
+  border: 1px dashed rgba(166, 240, 255, 0.16);
+  border-radius: var(--m-radius);
+  background: rgba(166, 240, 255, 0.025);
+  text-align: center;
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+body.mobile .side .tempty::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  margin-bottom: 10px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--gain);
+  box-shadow:
+    0 0 18px rgba(92, 242, 176, 0.45),
+    inset 0 0 10px rgba(92, 242, 176, 0.3);
+}
+
+body.mobile .side .tempty b {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #f4faff;
+}

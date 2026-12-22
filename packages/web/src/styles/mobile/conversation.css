@@ -1,0 +1,204 @@
+/* Phone: views, agent cards strip and the conversation. */
+
+/* views */
+body.mobile:not([data-mview='talk']) .talk,
+body.mobile:not([data-mview='talk']) .deck,
+body.mobile:not([data-mview='panel']) .side.right,
+body.mobile:not([data-mview='worth'], [data-mview='prs']) .side.left {
+  display: none !important;
+}
+
+/* the left panel shows either the portfolio (net worth) or the pull requests alone */
+body.mobile[data-mview='worth'] .ltabs [data-ltab='prs'],
+body.mobile[data-mview='worth'] .side.left .prPane,
+body.mobile[data-mview='prs'] .side.left > :not(.prPane) {
+  display: none !important;
+}
+
+body.mobile[data-mview='prs'] .side.left .prPane {
+  display: flex;
+}
+
+/* agent cards: a horizontally scrolling strip */
+body.mobile .deck {
+  order: 4;
+  position: relative !important;
+  inset: auto !important;
+  flex: none;
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 -10px;
+  padding: 2px 10px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 10px;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+body.mobile .deck::-webkit-scrollbar {
+  display: none;
+}
+
+body.mobile .deck[hidden] {
+  display: none !important;
+}
+
+body.mobile .deck .acard {
+  flex: 0 0 min(260px, 76vw);
+  scroll-snap-align: start;
+}
+
+body.mobile .deck .acSteps {
+  display: none;
+}
+
+/* conversation */
+body.mobile .talk {
+  order: 5;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  width: auto !important;
+  min-height: 0 !important;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 4px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  text-align: left;
+}
+
+body.mobile .talk > :first-child {
+  margin-top: auto;
+}
+
+/* the question as a bubble on the right, the reply as text on the left (like a messenger) */
+body.mobile .you {
+  flex: none;
+  align-self: flex-end;
+  max-width: 86%;
+  min-height: 0;
+  padding: 9px 14px;
+  border-radius: 18px 18px 5px 18px;
+  background: linear-gradient(135deg, rgba(140, 107, 255, 0.34), rgba(166, 240, 255, 0.16));
+  border: 1px solid rgba(166, 240, 255, 0.14);
+  font-family: var(--body);
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: #f4faff;
+  letter-spacing: 0;
+}
+
+body.mobile .you:empty {
+  display: none;
+}
+
+body.mobile .you b {
+  display: none;
+}
+
+body.mobile .reply {
+  max-height: none !important;
+  overflow: visible !important;
+  flex: none;
+  justify-content: flex-start;
+  font-size: 16.5px;
+  line-height: 1.5;
+  mask-image: none;
+  -webkit-mask-image: none;
+  text-shadow: none;
+}
+
+body.mobile .reply:empty {
+  display: none;
+}
+
+/* an empty conversation */
+body.mobile .mhello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 18px;
+  text-align: center;
+}
+
+body.mobile .talk:has(.you:not(:empty)) .mhello,
+body.mobile .talk:has(.reply:not(:empty)) .mhello {
+  display: none;
+}
+
+body.mobile .mhOrb {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fff, #c9f7ff 18%, #7fe8ff 42%, #6b4cff 78%, #2a1470);
+  box-shadow:
+    0 0 40px rgba(127, 232, 255, 0.35),
+    0 0 90px rgba(140, 107, 255, 0.3);
+  animation: mOrb 4s ease-in-out infinite;
+}
+
+@keyframes mOrb {
+  50% {
+    box-shadow:
+      0 0 54px rgba(127, 232, 255, 0.5),
+      0 0 110px rgba(140, 107, 255, 0.4);
+    transform: scale(1.04);
+  }
+}
+
+body.mobile .mhello > b {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  color: #f4faff;
+}
+
+body.mobile .mhello > span {
+  max-width: 280px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+body.mobile .mchips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+body.mobile .mchips button {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(166, 240, 255, 0.22);
+  border-radius: 20px;
+  background: rgba(166, 240, 255, 0.06);
+  color: var(--holo);
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+body.mobile .mchips button:active {
+  background: rgba(166, 240, 255, 0.18);
+}
+
+/* one card takes the full width; with several the edge of the next one shows */
+body.mobile .deck .acard {
+  flex-basis: calc(100% - 24px);
+}
+
+body.mobile .deck .acard:only-child {
+  flex-basis: 100%;
+}

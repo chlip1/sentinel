@@ -1,0 +1,54 @@
+/* Phone: the card of a position fills the screen, with one column and finger-sized controls. */
+
+body.mobile .sheet:has(.positionCard) {
+  width: calc(100vw - 16px);
+  height: calc(100dvh - var(--sat) - var(--sab) - 16px);
+  max-height: none;
+}
+
+body.mobile .pcSections {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+
+body.mobile .pcRanges {
+  justify-content: space-between;
+}
+
+body.mobile .pcRanges button {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+
+body.mobile .pcRow {
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+body.mobile .pcSource {
+  font-size: 12.5px;
+}
+
+body.mobile .pcSource a {
+  display: inline-block;
+  padding: 4px 0;
+}
+
+body.mobile .pcDividend small {
+  font-size: 13px;
+}
+
+body.mobile .pcLinks li {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 8px 0;
+  font-size: 15px;
+}
+
+body.mobile .pcSector {
+  flex-basis: 100%;
+  margin-left: 0;
+}

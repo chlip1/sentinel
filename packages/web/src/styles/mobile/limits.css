@@ -1,0 +1,40 @@
+/* Phone: the limits as a strip under the header, both side by side. */
+
+body.mobile #limits {
+  order: 1;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 14px;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+body.mobile #limits[hidden] {
+  display: none;
+}
+
+body.mobile .lim {
+  grid-template-columns: auto minmax(16px, 1fr) auto auto;
+  gap: 7px;
+}
+
+body.mobile .lim .limBar {
+  display: block;
+}
+
+body.mobile .lim time {
+  display: inline;
+}
+
+body.mobile:not(.awake) #limits {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-height: 520px) {
+  body.mobile #limits {
+    min-height: 20px;
+  }
+}

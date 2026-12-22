@@ -1,0 +1,151 @@
+/* Small shared controls: pills, links, chips, close buttons, corner marks, kickers and hints. */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-family: var(--tech);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+button.pill:hover {
+  color: var(--text);
+}
+
+.pill .dot {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--faint);
+}
+
+.pill.on {
+  color: var(--dim);
+}
+
+.pill.on .dot {
+  background: var(--holo);
+  box-shadow: 0 0 10px var(--holo);
+}
+
+.pill.warm .dot {
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+
+.link {
+  border: 0;
+  background: none;
+  font-family: var(--tech);
+  font-size: 12.5px;
+  color: var(--faint);
+  letter-spacing: 0.04em;
+}
+
+.link:hover {
+  color: var(--holo);
+}
+
+.kicker {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--holo-dim);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, var(--holo-faint), transparent) 1;
+}
+
+.hint {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--faint);
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.c {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--holo);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 6px var(--holo));
+}
+
+.c.tl {
+  left: -1px;
+  top: -1px;
+  border-left-width: 2px;
+  border-top-width: 2px;
+}
+
+.c.tr {
+  right: -1px;
+  top: -1px;
+  border-right-width: 2px;
+  border-top-width: 2px;
+}
+
+.c.bl {
+  left: -1px;
+  bottom: -1px;
+  border-left-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.c.br {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.x {
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 22px;
+  line-height: 1;
+  padding: 0 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.x:hover {
+  color: var(--text);
+}
+
+.chip {
+  border: 1px solid var(--holo-faint);
+  background: none;
+  padding: 4px 12px;
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.copy {
+  margin-left: 8px;
+}

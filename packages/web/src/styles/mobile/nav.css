@@ -1,0 +1,195 @@
+/* Phone: bottom tab bar and the "more" sheet. */
+
+/* bottom tab bar */
+body.mobile .mnav {
+  order: 7;
+  flex: none;
+  display: flex;
+  margin: 0 -10px;
+  padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(var(--sab) + 2px) max(6px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--m-line);
+  background: linear-gradient(180deg, rgba(10, 10, 28, 0.94), rgba(5, 4, 14, 0.98));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+body.mobile .mnav button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  transition: color 160ms ease;
+}
+
+body.mobile .mnav button::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 26px;
+  height: 2px;
+  margin-left: -13px;
+  border-radius: 2px;
+  background: var(--holo);
+  box-shadow: 0 0 12px var(--holo);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+body.mobile .mnav button.on {
+  color: var(--holo);
+}
+
+body.mobile .mnav button.on::before {
+  opacity: 1;
+}
+
+body.mobile .mnav button.on svg {
+  filter: drop-shadow(0 0 6px rgba(166, 240, 255, 0.6));
+}
+
+body.mobile .mnav button:active .mi {
+  transform: scale(0.9);
+}
+
+body.mobile .mnav .mi,
+body.mobile .mmore .mi {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease;
+}
+
+body.mobile .mnav svg {
+  width: 25px;
+  height: 25px;
+}
+
+body.mobile .mnav .ml {
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+body.mobile .mnav .mdot {
+  position: absolute;
+  top: -1px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #07061a;
+  background: var(--plasma);
+  box-shadow: 0 0 8px var(--plasma);
+}
+
+/* the "more" sheet above the tab bar */
+body.mobile .mmore {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(2, 2, 10, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: mFade 160ms ease;
+}
+
+body.mobile .mmore[hidden] {
+  display: none;
+}
+
+body.mobile .mmoreSheet {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--sab) + 70px);
+  padding: 6px;
+  border: 1px solid rgba(166, 240, 255, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 28, 60, 0.98), rgba(12, 11, 32, 0.98));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: mRise 200ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+body.mobile .mmoreHead {
+  padding: 10px 12px 8px;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+body.mobile .mmoreList button {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  text-align: left;
+}
+
+body.mobile .mmoreList button + button {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .mmoreList button.on,
+body.mobile .mmoreList button:active {
+  background: rgba(166, 240, 255, 0.08);
+  color: var(--holo);
+}
+
+body.mobile .mmoreList .mi {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(166, 240, 255, 0.08);
+  color: var(--holo);
+}
+
+body.mobile .mmoreList .mi svg {
+  width: 20px;
+  height: 20px;
+}
+
+body.mobile .mmoreList .ml {
+  flex: 1;
+}
+
+body.mobile .mmoreList .chev {
+  width: 18px;
+  height: 18px;
+  color: var(--faint);
+}
+
+@keyframes mFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}

@@ -1,0 +1,140 @@
+/* Phone: habits. */
+
+/* Habits */
+body.mobile #habitPane {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+body.mobile .hsum {
+  gap: 18px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: radial-gradient(90% 140% at 0% 50%, rgba(92, 242, 176, 0.1), transparent 60%), var(--m-card);
+}
+
+body.mobile .hsum .ring {
+  flex: none;
+  width: 66px;
+  height: 66px;
+}
+
+body.mobile .hsum .ring::before {
+  background: #0f1330;
+}
+
+body.mobile .hsum b {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+
+body.mobile .hsum i {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+body.mobile #habitPane .todoAdd {
+  margin: 0;
+}
+
+body.mobile .habit {
+  grid-template-columns: 52px 1fr;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--m-card);
+}
+
+body.mobile .habit.off {
+  opacity: 0.7;
+}
+
+body.mobile .tgroup + .habit {
+  border-top-left-radius: var(--m-radius);
+  border-top-right-radius: var(--m-radius);
+}
+
+body.mobile .habit:is(:last-child, :has(+ .tgroup)) {
+  border-bottom-left-radius: var(--m-radius);
+  border-bottom-right-radius: var(--m-radius);
+}
+
+body.mobile .habit + .habit .hbody {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .hcheck {
+  position: relative;
+  width: 52px;
+  height: 100%;
+  min-height: 56px;
+  margin: 0;
+  border: 0;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+body.mobile .hcheck::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  width: 19px;
+  height: 19px;
+  transform: rotate(45deg);
+  border: 1.6px solid var(--amber);
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+body.mobile .habit.done .hcheck::before {
+  border-color: var(--gain);
+  background: var(--gain);
+  box-shadow: 0 0 14px rgba(92, 242, 176, 0.6);
+}
+
+body.mobile .hcheck:disabled::before {
+  border-color: rgba(166, 240, 255, 0.25);
+}
+
+body.mobile .hbody {
+  min-width: 0;
+  padding: 14px 16px 14px 0;
+}
+
+body.mobile .hname {
+  font-size: 16px;
+}
+
+body.mobile .hmeta {
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+body.mobile .hcells {
+  gap: 3px;
+  margin-top: 10px;
+}
+
+body.mobile .hcells i {
+  flex: 1;
+  max-width: 16px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+body.mobile #habitPane > .empty {
+  margin: 0;
+}

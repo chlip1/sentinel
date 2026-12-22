@@ -1,0 +1,11 @@
+{
+  "name": "@shared/protocol",
+  "private": true,
+  "type": "module",
+  "description": "Types shared by the Sentinel server, the MCP server and the web window: WebSocket messages, HTTP payloads, panel data.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

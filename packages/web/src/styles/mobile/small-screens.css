@@ -1,0 +1,118 @@
+/* Phone: low screens (Safari bars, smaller iPhones) and landscape. */
+
+/* lower screens (Safari with its bars, smaller iPhones): compact fixed parts, more room for content */
+@media (max-height: 760px) {
+  body.mobile #player {
+    height: 46px;
+  }
+
+  body.mobile #player .mpEq {
+    width: 28px;
+    height: 28px;
+  }
+
+  body.mobile #player .mpPlay {
+    width: 36px;
+    height: 36px;
+  }
+
+  body.mobile .mnav button {
+    height: 50px;
+  }
+
+  body.mobile .mhello {
+    gap: 6px;
+    padding: 4px 12px 10px;
+  }
+
+  body.mobile .mhOrb {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+  }
+
+  body.mobile .mhello > b {
+    font-size: 19px;
+  }
+
+  body.mobile .mchips {
+    margin-top: 6px;
+  }
+
+  /* with agent cards above the conversation only the title and the hints stay */
+  body.mobile.hasDeck .mhOrb,
+  body.mobile.hasDeck .mhello > span {
+    display: none;
+  }
+
+  body.mobile .mhead {
+    padding: 6px 4px 10px;
+  }
+
+  body.mobile .mhead h2 {
+    font-size: 23px;
+  }
+
+  body.mobile .worth .big {
+    font-size: 34px;
+  }
+}
+
+/* phone in landscape (low screen): field and button side by side, no mini player, tab bar without labels */
+@media (max-height: 520px) {
+  body.mobile {
+    gap: 4px;
+    padding: calc(var(--sat) + 4px) max(10px, env(safe-area-inset-right, 0px)) 0
+      max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  body.mobile .top {
+    height: 40px;
+  }
+
+  body.mobile #player {
+    display: none;
+  }
+
+  body.mobile .mnav button {
+    height: 40px;
+  }
+
+  body.mobile .mnav .ml {
+    display: none;
+  }
+
+  body.mobile .mmoreSheet {
+    bottom: calc(var(--sab) + 52px);
+    left: auto;
+    width: 320px;
+  }
+
+  body.mobile .deck .acNow,
+  body.mobile .mhOrb,
+  body.mobile .mhello > span {
+    display: none;
+  }
+
+  body.mobile .mhello {
+    padding: 2px 8px 6px;
+  }
+
+  body.mobile .mhead {
+    padding: 4px 4px 8px;
+  }
+
+  body.mobile .dock {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 38%);
+    align-items: center;
+    padding: 6px !important;
+  }
+
+  body.mobile .ptt {
+    height: 46px;
+  }
+
+  body.mobile .toasts {
+    bottom: calc(var(--sab) + 110px);
+  }
+}

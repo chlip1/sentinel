@@ -1,0 +1,45 @@
+/* Phone: the terminal takes the whole screen above the keyboard. Its button is in the settings; the header is full. */
+
+body.mobile #terminalBtn {
+  display: none;
+}
+
+body.mobile .term {
+  inset: auto 0 auto;
+  top: var(--term-top, 0);
+  height: var(--term-height, 100dvh);
+  place-items: stretch;
+  padding: var(--sat) 0 var(--sab);
+  background: var(--void);
+}
+
+body.mobile .term.withKeyboard {
+  padding-bottom: 0;
+}
+
+body.mobile .termBox {
+  border: 0;
+  box-shadow: none;
+}
+
+body.mobile .termBox > .c {
+  display: none;
+}
+
+body.mobile .term .hudHead {
+  padding: 2px 4px 2px 14px;
+}
+
+body.mobile .term .x,
+body.mobile .term .termLock {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+body.mobile .termScreen {
+  padding: 6px 0 2px 6px;
+}
+
+body.mobile .termKeys {
+  display: flex;
+}

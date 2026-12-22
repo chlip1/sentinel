@@ -1,0 +1,43 @@
+{
+  "user": { "name": "Jan", "genitive": "Jana" },
+  "agents": {
+    "coder": {
+      "name": "Koder",
+      "role": "Inżynier aplikacji",
+      "short": "kod aplikacji",
+      "project": "alpha",
+      "color": "#7fdcff",
+      "worktree": true,
+      "instruction": "Poprawki i funkcje w aplikacji."
+    },
+    "researcher": {
+      "name": "Badacz",
+      "role": "Research w sieci",
+      "short": "research w sieci",
+      "project": "beta",
+      "color": "#5fe0a8",
+      "instruction": "Research w internecie."
+    },
+    "finance": {
+      "name": "Kasa",
+      "role": "Analityk finansów",
+      "short": "finanse",
+      "project": "beta",
+      "color": "#f2c14e",
+      "instruction": "Liczy i pokazuje."
+    }
+  },
+  "ui": {
+    "projects": ["alpha", "beta"],
+    "funnelProject": "alpha",
+    "alerts": "portfel, lejek",
+    "commands": [{ "label": "Portfel: szczegóły", "ask": "Jak stoi portfel?" }],
+    "habits": {
+      "connectTitle": "Połącz z aplikacją nawyków",
+      "connectHtml": "Wpisz w terminalu <code>senti nawyki</code>.",
+      "errorTitle": "Aplikacja nawyków nie odpowiada"
+    },
+    "allocColors": { "stocks": "#a6f0ff", "btc": "#ffc46b" }
+  },
+  "modules": ["modules/portfolio.mjs", "modules/funnel.mjs", "modules/habits.mjs", "modules/player.mjs"]
+}

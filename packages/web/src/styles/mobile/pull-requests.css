@@ -1,0 +1,92 @@
+/* Phone: pull requests. */
+
+body.mobile #prPane {
+  gap: 16px;
+}
+
+body.mobile .prList {
+  gap: 0;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  overflow: hidden;
+}
+
+body.mobile .prList li + li {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .prList .empty {
+  padding: 13px 16px;
+}
+
+body.mobile .prRepo {
+  margin: 14px 4px 6px;
+  font-size: 13px;
+}
+
+body.mobile .prRepo + .prList {
+  margin-top: 0;
+}
+
+body.mobile .prRow {
+  padding: 13px 16px;
+  border: 0;
+  background: none;
+  gap: 5px;
+}
+
+body.mobile .prTitle {
+  font-size: 15px;
+}
+
+body.mobile .prMeta,
+body.mobile .prBadges {
+  font-size: 12.5px;
+}
+
+body.mobile .prRefresh,
+body.mobile .prBack {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+body.mobile .prBody {
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+body.mobile .prText {
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+body.mobile .prButtons button,
+body.mobile .prMethod {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+body.mobile .prReview .pdelegate {
+  min-height: 42px;
+}
+
+body.mobile .prStamp {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+body.mobile .prStampCard {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  font-size: 14px;
+}
+
+body.mobile .prStampCard summary {
+  min-height: 32px;
+}

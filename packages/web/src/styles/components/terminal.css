@@ -1,0 +1,239 @@
+/* The terminal panel: the locked screens, the shell and the extra keys. Also the page that unlocks it in a browser. */
+
+.term {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 72px 6vw 40px;
+  background: rgba(4, 3, 11, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+#terminalBtn[hidden],
+.term [hidden],
+.unlockPage [hidden],
+.term[hidden] {
+  display: none;
+}
+
+.termBox {
+  position: relative;
+  min-width: 0;
+  width: min(1100px, 100%);
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, rgba(14, 22, 42, 0.97), rgba(10, 7, 28, 0.98));
+  border: 1px solid rgba(166, 240, 255, 0.22);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.term .hudHead {
+  gap: 14px;
+}
+
+.termState {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.termAsk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 24px;
+  overflow: auto;
+  text-align: center;
+}
+
+.termAsk::before,
+.termAsk::after {
+  content: '';
+  margin: auto;
+}
+
+.termAsk h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.termAsk p {
+  max-width: 52ch;
+  margin: 0;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+.termAsk .termNote:not(:empty) {
+  padding: 8px 14px;
+  border-left: 2px solid var(--amber);
+  background: rgba(255, 196, 107, 0.08);
+  color: var(--text);
+}
+
+.termButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.termButtons button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--holo-dim);
+  background: rgba(166, 240, 255, 0.08);
+  color: var(--holo);
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.termButtons button:first-child {
+  background: var(--holo);
+  color: #06101a;
+}
+
+.termButtons button:disabled {
+  opacity: 0.5;
+}
+
+.termCode {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 34px;
+  letter-spacing: 0.12em;
+  color: var(--holo);
+}
+
+.termPasskeys {
+  width: min(460px, 100%);
+  color: var(--dim);
+  text-align: left;
+}
+
+.termPasskeys summary {
+  padding: 8px 0;
+  font-family: var(--tech);
+  color: var(--holo-dim);
+  text-align: center;
+  cursor: pointer;
+}
+
+.termPasskeys ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.termPasskeys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--holo-faint);
+}
+
+.termPasskeys b,
+.termPasskeys small {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.termPasskeys small {
+  color: var(--faint);
+}
+
+.termPasskeys .link {
+  min-height: 36px;
+}
+
+.termAsk a {
+  color: var(--holo);
+  overflow-wrap: anywhere;
+}
+
+.termScreen {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 4px 10px 12px;
+  background: #070612;
+  overflow: hidden;
+}
+
+.termKeys {
+  flex: none;
+  display: none;
+  gap: 6px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border-top: 1px solid var(--holo-faint);
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.termKeys button {
+  flex: 0 0 calc((100% - 36px) / 7);
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--holo-faint);
+  border-radius: 8px;
+  background: rgba(166, 240, 255, 0.06);
+  color: var(--text);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 14px;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.termKeys button:not([aria-pressed]):active {
+  background: rgba(166, 240, 255, 0.2);
+}
+
+.termKeys button.on {
+  background: var(--holo);
+  color: #06101a;
+}
+
+@media (pointer: coarse) {
+  .termKeys {
+    display: flex;
+  }
+}
+
+.unlockPage {
+  display: flex;
+}
+
+.unlockPage form {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.unlockPage input {
+  width: 8em;
+  padding: 10px;
+  border: 1px solid var(--holo-dim);
+  background: rgba(0, 0, 0, 0.3);
+  text-align: center;
+}

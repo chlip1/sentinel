@@ -1,0 +1,116 @@
+/* Phone: full-screen overlays, toasts, loading state of the net worth and open notes. */
+
+/* full-screen overlays */
+body.mobile .hud {
+  position: fixed;
+  top: calc(var(--sat) + 8px);
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--sab) + 8px);
+  width: auto !important;
+  max-height: none !important;
+  transform: none !important;
+  z-index: 50;
+}
+
+body.mobile .hud[hidden] {
+  display: none;
+}
+
+body.mobile .hud .x,
+body.mobile .modal .x,
+body.mobile .drawer .x {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 26px;
+}
+
+body.mobile .hudBody {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+body.mobile .sheet {
+  width: calc(100vw - 16px);
+  max-height: calc(100dvh - var(--sat) - var(--sab) - 16px);
+}
+
+body.mobile .modal {
+  z-index: 50;
+}
+
+body.mobile .drawer {
+  top: 0;
+  width: 100vw;
+  padding-top: var(--sat);
+  z-index: 50;
+}
+
+body.mobile .palette {
+  padding-top: calc(var(--sat) + 12px);
+  z-index: 50;
+}
+
+body.mobile .palette input {
+  font-size: 16px;
+}
+
+/* toasts above the message field, so they do not cover the header and the content at the top */
+body.mobile .toasts {
+  top: auto;
+  bottom: calc(var(--sab) + 206px);
+  width: calc(100vw - 20px);
+}
+
+body.mobile:not(.awake) .mnav,
+body.mobile:not(.awake) #player,
+body.mobile:not(.awake) .ptt {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Net worth: waiting for the module's data */
+body.mobile[data-mview='worth'] .side.left.mwait > :not(.worth),
+body.mobile[data-mview='worth'] .side.left.mwait .worth > :not(.kicker) {
+  display: none !important;
+}
+
+body.mobile .side.left.mwait .worth::after {
+  content: '{{styles.loadingPortfolio}}';
+  display: block;
+  margin-top: 4px;
+  padding: 26px 0 30px;
+  border-radius: 10px;
+  background: linear-gradient(100deg, transparent 20%, rgba(166, 240, 255, 0.08) 40%, transparent 60%) 0 0 / 250% 100%;
+  font-family: var(--tech);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  text-align: center;
+  animation: mShimmer 1.6s linear infinite;
+}
+
+@keyframes mShimmer {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+
+/* an open note and Sentinel's cards: a readable title instead of a technical header */
+body.mobile .hud .hudHead {
+  align-items: center;
+  gap: 12px;
+}
+
+body.mobile .hud .hudHead h3 {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #f4faff;
+}

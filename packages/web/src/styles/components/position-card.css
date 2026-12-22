@@ -1,0 +1,306 @@
+/* The card of a position: quote, price chart and the module's sections, inside the shared modal. */
+
+.sheet:has(.positionCard) {
+  width: min(900px, 92vw);
+  max-height: 88vh;
+  background: linear-gradient(160deg, rgba(14, 24, 46, 0.97), rgba(12, 8, 32, 0.98));
+}
+
+.positionCard a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--holo-faint);
+  text-underline-offset: 3px;
+}
+
+.positionCard a:hover {
+  color: var(--holo);
+}
+
+.pcQuote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--tech);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcPrice {
+  font-family: var(--display);
+  font-weight: 200;
+  font-size: 30px;
+  line-height: 1.2;
+  color: #f4faff;
+}
+
+.pcDim,
+.pcSector {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.pcSector {
+  margin-left: auto;
+}
+
+.pcSource {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.hudBody .pcNone {
+  margin: 0;
+  color: var(--dim);
+}
+
+.pcRanges {
+  display: flex;
+  gap: 2px;
+  margin: 16px 0 8px;
+}
+
+.pcRanges button {
+  border: 0;
+  background: none;
+  padding: 5px 11px;
+  font-family: var(--tech);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+.pcRanges button:hover {
+  color: var(--text);
+}
+
+.pcRanges button[aria-pressed='true'] {
+  color: #06101a;
+  background: var(--holo);
+}
+
+.pcRanges button:focus-visible,
+.pos:focus-visible {
+  outline: 1px solid var(--holo);
+  outline-offset: 1px;
+}
+
+.pcChart {
+  position: relative;
+  min-height: 250px;
+  transition: opacity 160ms;
+}
+
+.pcChart.loading {
+  opacity: 0.45;
+}
+
+.pcChart svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.pcGrid {
+  stroke: rgba(166, 240, 255, 0.1);
+}
+
+.pcTick {
+  font-family: var(--tech);
+  font-size: 11px;
+  fill: var(--dim);
+}
+
+.pcLine {
+  fill: none;
+  stroke: var(--holo);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.pcFillTop {
+  stop-color: var(--holo);
+  stop-opacity: 0.16;
+}
+
+.pcFillEnd {
+  stop-color: var(--holo);
+  stop-opacity: 0;
+}
+
+.pcRef {
+  stroke: var(--dim);
+  stroke-dasharray: 5 4;
+}
+
+.pcRefLabel {
+  font-family: var(--tech);
+  font-size: 11px;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: #0d1428;
+  stroke-width: 3px;
+}
+
+.pcPointer line {
+  stroke: var(--holo-dim);
+}
+
+.pcPointer circle {
+  fill: var(--holo);
+  stroke: #0d1428;
+  stroke-width: 2;
+}
+
+.pcTip {
+  position: absolute;
+  top: 0;
+  display: grid;
+  padding: 5px 9px;
+  font-family: var(--tech);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--dim);
+  background: rgba(10, 16, 32, 0.95);
+  border: 1px solid var(--holo-faint);
+}
+
+.pcTip[hidden] {
+  display: none;
+}
+
+.pcTip b {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.pcChange {
+  font-family: var(--tech);
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.pcSections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 32px;
+  margin-top: 22px;
+}
+
+.pcSection.wide {
+  grid-column: 1 / -1;
+}
+
+.hudBody .pcSection h4 {
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--holo-faint);
+}
+
+.pcRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcRow span {
+  color: var(--dim);
+}
+
+.pcRow b {
+  font-family: var(--tech);
+  font-weight: 500;
+  text-align: right;
+}
+
+.pcRow i {
+  font-style: normal;
+  font-size: 12px;
+}
+
+.pcDividend + .pcDividend {
+  border-top: 1px solid rgba(166, 240, 255, 0.07);
+}
+
+.pcDividend small {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.pcRange .track {
+  position: relative;
+  height: 4px;
+  margin: 16px 6px 12px;
+  background: rgba(166, 240, 255, 0.2);
+}
+
+.pcRange .track i {
+  position: absolute;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  transform: rotate(45deg);
+  background: var(--holo);
+  border: 2px solid #0d1428;
+}
+
+.pcRange .ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.pcRange .ends span {
+  display: grid;
+}
+
+.pcRange .ends span:last-child {
+  text-align: right;
+}
+
+.pcRange .ends b {
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.hudBody .pcLinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pcLinks li {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.pcLinks time {
+  font-family: var(--tech);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.pcLinks a {
+  overflow-wrap: anywhere;
+}

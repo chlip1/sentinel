@@ -1,0 +1,48 @@
+name: Feature request
+description: Something Sentinel should do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Describe the problem first: a good problem statement often has a simpler answer than the
+        first solution that comes to mind.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or gets in the way
+      description: The situation, and why it matters to you.
+      placeholder: When I'm away from the Mac, I can't tell whether an agent is stuck or still working.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like instead
+      description: How it would look or sound, in the window, on the phone or by voice.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried or considered
+  - type: dropdown
+    id: module
+    attributes:
+      label: Could a private module do it
+      description: The core knows nothing about anybody's own data; own tools, alerts and panels are modules (docs/modules.md).
+      options:
+        - No, it needs a change in the core
+        - Partly, but a module needs a new hook
+        - Yes, but it would be useful for everybody
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to build it
+      options:
+        - Yes, with some guidance
+        - Maybe
+        - No

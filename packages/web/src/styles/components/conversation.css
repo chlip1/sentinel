@@ -1,0 +1,185 @@
+/* The conversation: question, streamed reply and attachments. */
+
+.talk {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  width: min(720px, 46vw);
+  z-index: 4;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.you {
+  font-family: var(--tech);
+  font-size: 13.5px;
+  color: var(--dim);
+  min-height: 18px;
+  letter-spacing: 0.02em;
+}
+
+.you b {
+  color: var(--holo);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+  margin-right: 6px;
+}
+
+.reply {
+  font-family: var(--body);
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: #f4faff;
+  text-shadow:
+    0 0 22px rgba(166, 240, 255, 0.25),
+    0 2px 12px rgba(0, 0, 0, 0.9);
+  max-height: 124px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  mask-image: linear-gradient(transparent, black 36px);
+}
+
+.reply p {
+  margin: 0 0 6px;
+}
+
+.reply .caret {
+  display: inline-block;
+  width: 9px;
+  height: 18px;
+  margin-left: 4px;
+  vertical-align: -3px;
+  background: var(--holo);
+  box-shadow: 0 0 12px var(--holo);
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.talk {
+  width: min(680px, calc(100vw - 2 * min(370px, 26vw) - 120px));
+}
+
+.talk {
+  bottom: 150px;
+  width: min(680px, calc(100vw - 2 * min(370px, 26vw) - 120px));
+}
+
+.talk .keys,
+.keys {
+  display: none;
+}
+
+.talk {
+  bottom: 110px;
+}
+
+.talk {
+  left: 50%;
+  width: min(680px, calc(100vw - 2 * min(350px, 25vw) - 140px));
+}
+
+.talk {
+  bottom: 98px;
+  min-height: 210px;
+  align-content: end;
+}
+
+.reply {
+  max-height: 176px;
+  font-size: 20px;
+}
+
+.reply {
+  font-size: 15.5px;
+}
+
+.reply .msg > :first-child::before {
+  content: 'Sentinel ·';
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--holo);
+  margin-right: 6px;
+}
+
+.reply {
+  mask-image: none;
+  -webkit-mask-image: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-shadow: none;
+}
+
+.you,
+.reply {
+  font-family: var(--tech);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.you b,
+.reply .msg > :first-child::before {
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--holo);
+  margin-right: 6px;
+}
+
+.you b::after {
+  content: ' ·';
+}
+
+.reply code {
+  font: inherit;
+}
+
+.attached {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--gain);
+}
+
+.attached[hidden] {
+  display: none;
+}
+
+.attached img {
+  height: 44px;
+  border: 1px solid var(--holo-dim);
+}
+
+.reply .msg + .msg {
+  margin-top: 8px;
+}
+
+#ask .attached {
+  flex: none;
+  gap: 6px;
+}
+
+#ask .attached img {
+  height: 34px;
+}

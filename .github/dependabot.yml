@@ -1,0 +1,35 @@
+version: 2
+
+# Once a month and in groups: every pull request costs CI minutes. Security updates do not wait for the schedule.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: build, include: scope }
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
+    ignore:
+      # The types follow the oldest supported Node (.nvmrc and "engines"), not the newest one.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: pip
+    directory: /speech
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      speech:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: ci, include: scope }
+    groups:
+      actions:
+        patterns: ['*']

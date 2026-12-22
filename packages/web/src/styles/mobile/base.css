@@ -1,0 +1,38 @@
+/* Phone layout (body.mobile, set by the window up to 700 px or with ?mobile): one column like an iOS app, no 3D scene. Every rule is under body.mobile. */
+
+body.mobile {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --lvl: 0;
+  /* surfaces of lists and cards */
+  --m-card: linear-gradient(180deg, rgba(20, 27, 56, 0.78), rgba(13, 12, 36, 0.78));
+  --m-line: rgba(166, 240, 255, 0.11);
+  --m-sep: rgba(166, 240, 255, 0.075);
+  --m-radius: 14px;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: calc(var(--sat) + 8px) 10px 0;
+  background:
+    radial-gradient(130% 55% at 50% -5%, rgba(140, 107, 255, 0.2), transparent 60%),
+    radial-gradient(100% 45% at 50% 105%, rgba(166, 240, 255, 0.09), transparent 70%), var(--void);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.mobile #scene,
+body.mobile .labels,
+body.mobile .sideback,
+body.mobile .sidebtns,
+body.mobile .top .clock,
+body.mobile .top .sep,
+body.mobile #micDot,
+body.mobile .side.right > .tabs,
+body.mobile .side .c {
+  display: none !important;
+}
+
+body.mobile .vignette {
+  background: radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(4, 3, 11, 0.6));
+}

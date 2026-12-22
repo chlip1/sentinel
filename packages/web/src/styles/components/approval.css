@@ -1,0 +1,238 @@
+/* The window that asks the owner to approve an action: commands, plan, live output and the buttons, always in sight. */
+
+.appr {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 72px 6vw 40px;
+  background: rgba(4, 3, 11, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.appr[hidden],
+.apprStrip[hidden] {
+  display: none;
+}
+
+.apprBox {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, rgba(14, 22, 42, 0.97), rgba(10, 7, 28, 0.98));
+  border: 1px solid rgba(255, 196, 107, 0.35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+
+.appr .hudHead {
+  gap: 14px;
+}
+
+.apprLeft {
+  flex: 1;
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--amber);
+}
+
+.apprBody {
+  flex: 1;
+  min-height: 0;
+  padding: 18px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.appr h4 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.appr h5 {
+  margin: 18px 0 6px;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--holo-dim);
+}
+
+.appr p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.apprState {
+  color: var(--dim);
+}
+
+.apprState.done {
+  color: var(--gain);
+}
+
+.apprState.failed,
+.apprState.interrupted {
+  color: var(--loss);
+}
+
+.apprWarn {
+  padding: 8px 12px;
+  border-left: 2px solid var(--amber);
+  background: rgba(255, 196, 107, 0.08);
+  overflow-wrap: anywhere;
+}
+
+.appr dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 14px 0 0;
+}
+
+.appr dt {
+  color: var(--faint);
+}
+
+.appr dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.appr ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appr li {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--holo-faint);
+}
+
+.appr li i {
+  flex: none;
+  font-style: normal;
+  color: var(--faint);
+}
+
+.appr li.running i {
+  color: var(--amber);
+}
+
+.appr li.done i {
+  color: var(--gain);
+}
+
+.appr li.failed i {
+  color: var(--loss);
+}
+
+.appr code,
+.apprOutput {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.appr code {
+  overflow-wrap: anywhere;
+  color: var(--holo);
+}
+
+.apprSummary {
+  margin-top: 14px !important;
+  font-weight: 600;
+}
+
+.apprOutput {
+  margin: 0;
+  padding: 12px;
+  background: #070612;
+  color: #d6e6ff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.appr .gain {
+  color: var(--gain);
+}
+
+.appr .loss {
+  color: var(--loss);
+}
+
+.appr .amber {
+  color: var(--amber);
+}
+
+.appr .cmd {
+  color: var(--holo);
+}
+
+.apprFoot {
+  flex: none;
+  padding: 12px 22px 16px;
+  border-top: 1px solid var(--holo-faint);
+}
+
+.apprNote:empty {
+  display: none;
+}
+
+.apprButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.apprButtons button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--holo-dim);
+  background: rgba(166, 240, 255, 0.08);
+  color: var(--holo);
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.apprButtons button.main {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #1a1005;
+}
+
+.apprButtons button:disabled {
+  opacity: 0.5;
+}
+
+.apprStrip {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 21;
+  max-width: 88vw;
+  min-height: 36px;
+  padding: 0 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  border: 1px solid var(--amber);
+  background: rgba(26, 16, 5, 0.92);
+  color: var(--amber);
+  font-family: var(--tech);
+  font-size: 13px;
+}

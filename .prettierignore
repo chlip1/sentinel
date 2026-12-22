@@ -1,0 +1,13 @@
+dist/
+dist.*/
+node_modules/
+packages/desktop/release/
+data/
+models/
+voices/
+.venv*/
+package-lock.json
+CHANGELOG.md
+*.html
+*.py
+*.svg

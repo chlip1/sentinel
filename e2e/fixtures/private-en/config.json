@@ -1,0 +1,43 @@
+{
+  "user": { "name": "Ann" },
+  "agents": {
+    "coder": {
+      "name": "Coder",
+      "role": "Application engineer",
+      "short": "application code",
+      "project": "alpha",
+      "color": "#7fdcff",
+      "worktree": true,
+      "instruction": "Fixes and features in the app."
+    },
+    "researcher": {
+      "name": "Scout",
+      "role": "Web research",
+      "short": "web research",
+      "project": "beta",
+      "color": "#5fe0a8",
+      "instruction": "Research on the web."
+    },
+    "finance": {
+      "name": "Penny",
+      "role": "Finance analyst",
+      "short": "finance",
+      "project": "beta",
+      "color": "#f2c14e",
+      "instruction": "Calculates and shows."
+    }
+  },
+  "ui": {
+    "projects": ["alpha", "beta"],
+    "funnelProject": "alpha",
+    "alerts": "portfolio, funnel",
+    "commands": [{ "label": "Portfolio: details", "ask": "How is the portfolio doing?" }],
+    "allocColors": { "stocks": "#a6f0ff", "btc": "#ffc46b" }
+  },
+  "modules": [
+    "../private/modules/portfolio.mjs",
+    "../private/modules/funnel.mjs",
+    "../private/modules/habits.mjs",
+    "../private/modules/player.mjs"
+  ]
+}

@@ -1,0 +1,26 @@
+#!/bin/zsh
+# A restart Sentinel asks for itself: a detached process, no new window. It builds first and restarts only when
+# there is something to run; a failed build keeps the running server untouched.
+DIR="${0:A:h:h}"
+source "$DIR/scripts/locale.sh"
+source "$DIR/scripts/platform/macos.sh"
+PROCESS="$DIR/(dist/server/index\.js|server/index\.mjs)"
+LOG="$DIR/data/sentinel.log"
+if [[ "$1" != "--run" ]]; then
+  node -e 'require("child_process").spawn(process.argv[1],["--run"],{detached:true,stdio:"ignore"}).unref()' "${0:A}"
+  echo "$T_RESTART_SOON"
+  exit 0
+fi
+sleep "${SENTINEL_RESTART_DELAY:-20}"
+"$DIR/scripts/ensure-build.sh" >> "$LOG" 2>&1
+if [[ $? -ne 0 ]]; then
+  echo "$(date -u +%FT%TZ) [self-restart] build failed, Sentinel keeps running the previous version" >> "$LOG"
+  platform_notify "$T_RESTART_TITLE" "$T_RESTART_FAILED" Basso
+  exit 1
+fi
+# The login item's script ends with the server (code 0), so launchd does not start a second one; it starts the new
+# version below, instead of this script, when the login item is on.
+platform_stop "$SUPERVISOR|$PROCESS"
+for i in {1..40}; do platform_is_running "$SUPERVISOR|$PROCESS|$DIR/speech/service.py" || break; sleep 0.5; done
+platform_autostart_start >> "$LOG" 2>&1 && exit 0
+cd "$DIR" && exec nohup node "$DIR/dist/server/index.js" >> "$LOG" 2>&1

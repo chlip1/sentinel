@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Test stand-in for GitHub CLI. It answers the fixed templates of the pull requests panel from the JSON file named by
+// FAKE_GH_STATE and appends every call that would change something to that file with `.log` added. Without
+// FAKE_GH_STATE it is not signed in. Shape:
+//   { "login": "me", "repos": { "owner/name": { "open": [<gh pr --json objects, plus "diff" and "comments">],
+//     "requested": [12] } } }
+// The GraphQL search of the lists (`gh api graphql`) is answered from every repository in the file: each search by its
+// `author:`, `-author:`, `review-requested:`, `user:` and `repo:` words. An app's author is written as GitHub's
+// GraphQL names it, e.g. { "login": "dependabot", "__typename": "Bot" }; `gh pr list` gives it as it is in the file.
+// A repository may have "rules": { "AGENTS.md": "…" }, the files `gh api repos/…/contents/<file>?ref=…` reads; any
+// other file is not found. A comment sent without an approval (`--body-file` of a file outside a plan) is logged too.
+import { appendFileSync, readFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const file = process.env.FAKE_GH_STATE;
+const fail = text => {
+  process.stderr.write(`${text}\n`);
+  process.exit(1);
+};
+if (!file) fail('To get started with GitHub CLI, please run:  gh auth login');
+const data = JSON.parse(readFileSync(file, 'utf8'));
+const option = name => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const print = value => process.stdout.write(typeof value === 'string' ? value : JSON.stringify(value) + '\n');
+
+if (!data.login) fail('You are not logged into any GitHub hosts. To log in, run: gh auth login');
+if (args[0] === 'api' && args[1] === 'user') {
+  print(`${data.login}\n`);
+  process.exit(0);
+}
+if (args[0] === 'api' && args[1] === 'graphql') {
+  const vars = Object.fromEntries(
+    args.flatMap((a, i) => (['-f', '-F'].includes(args[i - 1]) ? [a.split(/=(.*)/s).slice(0, 2)] : []))
+  );
+  const all = Object.entries(data.repos ?? {}).flatMap(([name, r]) =>
+    r.open.map(p => ({ name, p, asked: (r.requested ?? []).includes(p.number) }))
+  );
+  const rollup = checks => {
+    const results = (checks ?? []).map(c => c.conclusion || c.state || 'PENDING');
+    if (!results.length) return null;
+    return { state: results.includes('FAILURE') ? 'FAILURE' : results.includes('PENDING') ? 'PENDING' : 'SUCCESS' };
+  };
+  const node = ({ name, p }) => ({
+    ...p,
+    statusCheckRollup: undefined,
+    repository: { nameWithOwner: name },
+    commits: { nodes: [{ commit: { statusCheckRollup: rollup(p.statusCheckRollup) } }] },
+  });
+  const fits = (query, { name, p, asked }) => {
+    const words = (query ?? '').split(' ');
+    const value = key => words.filter(w => w.startsWith(key)).map(w => w.slice(key.length));
+    const places = [...value('user:').map(u => `${u}/`), ...value('repo:')];
+    return (
+      value('author:').every(a => a === p.author?.login) &&
+      value('-author:').every(a => a !== p.author?.login) &&
+      (!value('review-requested:').length || asked) &&
+      (!places.length || places.some(w => (w.endsWith('/') ? name.startsWith(w) : name === w)))
+    );
+  };
+  const list = query => {
+    const found = all.filter(x => fits(query, x));
+    return { issueCount: found.length, nodes: found.slice(0, Number(vars.first) || 50).map(node) };
+  };
+  print({
+    data: {
+      mine: list(vars.mine),
+      review: list(vars.review),
+      owned: list(vars.owned),
+      ...(vars.withAround === 'true' && { around: list(vars.around) }),
+      rateLimit: { remaining: 4999, resetAt: new Date(Date.now() + 3_600_000).toISOString() },
+    },
+  });
+  process.exit(0);
+}
+const contents = /^repos\/([^/]+\/[^/]+)\/contents\/(.+)\?ref=[\w./%-]+$/.exec(args[1] ?? '');
+if (args[0] === 'api' && contents) {
+  const text = data.repos?.[contents[1]]?.rules?.[contents[2]];
+  if (text === undefined) fail('gh: Not Found (HTTP 404)');
+  print(text);
+  process.exit(0);
+}
+if (args[0] !== 'pr') fail(`unknown command: ${args.join(' ')}`);
+const repo = data.repos?.[option('--repo')];
+if (!repo) fail(`GraphQL: Could not resolve to a Repository with the name '${option('--repo')}'. (repository)`);
+const fields = (option('--json') ?? '').split(',').filter(Boolean);
+const pick = pr => Object.fromEntries(fields.map(f => [f, pr[f] ?? null]));
+const find = () => repo.open.find(p => p.number === Number(args[2])) ?? fail('no pull requests found');
+
+switch (args[1]) {
+  case 'list': {
+    const requested = new Set(repo.requested ?? []);
+    const list =
+      option('--search') === 'review-requested:@me' ? repo.open.filter(p => requested.has(p.number)) : repo.open;
+    print(list.map(pick));
+    break;
+  }
+  case 'view':
+    print(pick(find()));
+    break;
+  case 'diff':
+    print(find().diff ?? '');
+    break;
+  case 'comment':
+  case 'review':
+  case 'merge': {
+    find();
+    const bodyFile = option('--body-file');
+    const body = bodyFile ? readFileSync(bodyFile, 'utf8') : null;
+    appendFileSync(`${file}.log`, JSON.stringify({ args, body }) + '\n');
+    print(`done ${args[1]} #${args[2]}\n`);
+    break;
+  }
+  default:
+    fail(`unknown command: ${args.join(' ')}`);
+}

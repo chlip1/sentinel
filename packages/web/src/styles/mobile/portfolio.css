@@ -1,0 +1,255 @@
+/* Phone: net worth (the left panel as a card). */
+
+/* Net worth (the left panel as a card) */
+body.mobile .side.left .worth {
+  flex: none;
+  margin: 6px 0 14px;
+  padding: 18px 16px 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 18px;
+  background: radial-gradient(100% 90% at 100% 0%, rgba(140, 107, 255, 0.2), transparent 60%), var(--m-card);
+}
+
+body.mobile .side.left .worth .kicker {
+  margin: 0 0 10px;
+}
+
+body.mobile .worth .big {
+  font-size: 40px;
+}
+
+body.mobile .worth .sub {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+body.mobile .worth .meta {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+body.mobile #spark {
+  width: 100%;
+  margin-top: 12px;
+}
+
+body.mobile .ltabs {
+  display: flex !important;
+  gap: 2px;
+  margin: 0 0 4px;
+  padding: 3px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: rgba(8, 8, 24, 0.7);
+}
+
+body.mobile .ltabs button {
+  flex: 1 1 0;
+  padding: 0 4px;
+}
+
+body.mobile .ltabs button[hidden] {
+  display: none;
+}
+
+body.mobile .side.left .lpane {
+  padding-top: 10px;
+}
+
+body.mobile .sortbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 10px;
+  font-size: 13px;
+}
+
+body.mobile .sortbar > span:first-child {
+  margin: 0 4px 0 6px;
+}
+
+body.mobile .sortbar button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  background: rgba(166, 240, 255, 0.05);
+}
+
+body.mobile .sortbar .hint {
+  margin-right: 6px;
+  font-size: 12px;
+}
+
+body.mobile .poslist {
+  display: block;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  overflow: hidden;
+}
+
+body.mobile .pos {
+  padding: 13px 16px 12px;
+  background: none;
+}
+
+body.mobile .pos + .pos {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .pos.open {
+  background: rgba(166, 240, 255, 0.06);
+}
+
+body.mobile .pmain {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 't v' 'nm d';
+  gap: 2px 12px;
+  align-items: baseline;
+}
+
+body.mobile .pmain .t {
+  grid-area: t;
+  font-size: 15px;
+}
+
+body.mobile .pmain .nm {
+  grid-area: nm;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+body.mobile .pmain .v {
+  grid-area: v;
+  text-align: right;
+  font-size: 16px;
+}
+
+body.mobile .pmain .d {
+  grid-area: d;
+  min-width: 64px;
+  font-size: 13.5px;
+}
+
+body.mobile .pbar {
+  height: 3px;
+  margin: 10px 0 6px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+body.mobile .psub {
+  font-size: 12px;
+}
+
+body.mobile .pdet {
+  gap: 12px 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+body.mobile .pdet span {
+  font-size: 11px;
+}
+
+body.mobile .pdet b {
+  font-size: 15px;
+}
+
+body.mobile .side.left .alloc {
+  height: 12px;
+  margin: 4px 0 14px;
+  border-radius: 6px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+body.mobile .side.left .rows {
+  display: block;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  overflow: hidden;
+}
+
+body.mobile .side.left .rows .row {
+  display: grid;
+  grid-template-columns: 1fr auto 56px;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+body.mobile .side.left .rows .row + .row {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .side.left .rows .row .name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.mobile .side.left .rows .row .sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+body.mobile .side.left .rows .row .v,
+body.mobile .side.left .rows .row .p {
+  font-family: var(--tech);
+  text-align: right;
+}
+
+body.mobile .side.left .rows .row .p {
+  color: var(--dim);
+}
+
+body.mobile .side.left .btc {
+  padding: 16px 16px 14px;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+}
+
+body.mobile .kpis {
+  display: block;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  overflow: hidden;
+}
+
+body.mobile .kpi {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'l v' 'n n';
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+}
+
+body.mobile .kpi + .kpi {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .kpi span {
+  grid-area: l;
+  align-self: center;
+  font-size: 11.5px;
+}
+
+body.mobile .kpi b {
+  grid-area: v;
+  font-size: 17px;
+  text-align: right;
+}
+
+body.mobile .kpi i {
+  grid-area: n;
+  font-size: 12.5px;
+}

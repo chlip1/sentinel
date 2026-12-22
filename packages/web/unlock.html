@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04030b">
+<title>Sentinel · {{header.terminal}}</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/fonts/unbounded/300.css">
+<link rel="stylesheet" href="/vendor/fonts/chakra-petch/500.css">
+<link rel="stylesheet" href="/vendor/fonts/chakra-petch/600.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="unlockPage">
+<main class="termAsk">
+  <h4>{{unlock.title}}</h4>
+  <form id="unlockForm" autocomplete="off">
+    <p>{{unlock.text}}</p>
+    <input id="unlockCode" class="termCode" inputmode="numeric" maxlength="7" required autofocus aria-label="{{unlock.code}}">
+    <div class="termButtons"><button id="unlockButton">{{unlock.button}}</button></div>
+  </form>
+  <p class="termNote" id="unlockNote" role="status"></p>
+</main>
+<script type="module" src="/unlock.js"></script>
+</body>
+</html>

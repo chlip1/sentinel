@@ -1,0 +1,132 @@
+{
+  "acks": ["Sprawdzam.", "Już patrzę.", "Moment.", "Robi się.", "Zaglądam."],
+  "toolsQuestion": "Pokaż narzędzia",
+  "toolsTrigger": "narzędzi",
+  "historyStamp": "Ty · 1 sty, 00:00",
+  "agentTaskStamp": "· stan · data",
+  "heard": "Senti, co mam dziś do zrobienia?",
+  "reply": ["Odpowiedź testowa: ", "masz **3 zadania** na dziś. ", "Szczegóły na ekranie.\n\n- pierwsze\n- drugie"],
+  "worker": {
+    "step": "Czytam README i planuję zmiany.",
+    "command": "Uruchomienie testów",
+    "resultTitle": "Gotowe",
+    "resultText": "Zrobione:"
+  },
+  "homeLabel": "Dom",
+  "notes": {
+    "shopping": "# Lista zakupów\n\n- mleko\n- chleb\n",
+    "ideas": "# Pomysły na styczeń\n\nKrótka notatka z **pogrubieniem**.\n"
+  },
+  "todos": {
+    "late": "Zadzwonić do księgowej",
+    "today": "Przejrzeć zmiany w alpha",
+    "tomorrow": "Kupić prezenty",
+    "later": "Plan na styczeń",
+    "noDate": "Pomysł bez terminu",
+    "done": "Wysłać fakturę"
+  },
+  "reminder": "Spotkanie z zespołem",
+  "transcript": {
+    "question": "Co mam dziś do zrobienia?",
+    "answer": "Masz **dwa** zadania na dziś.\n\n- księgowa\n- alpha"
+  },
+  "card": {
+    "title": "Podsumowanie dnia",
+    "stats": [
+      {
+        "label": "Zadania",
+        "value": 5,
+        "note": "jedno zaległe",
+        "tone": "warn"
+      },
+      {
+        "label": "Portfel",
+        "value": "214 600 zł",
+        "tone": "up"
+      },
+      {
+        "label": "Lejek",
+        "value": "6 odpowiedzi",
+        "tone": "down"
+      }
+    ],
+    "markdown": "## Plan\n\n| co | kiedy |\n|---|---|\n| księgowa | dziś |\n| prezenty | jutro |"
+  },
+  "savedDoneStatus": "gotowe",
+  "tasks": {
+    "prices": {
+      "title": "Ceny konkurencji",
+      "prompt": "Zbadaj ceny",
+      "result": "## Wynik\n\nŚrednia cena: **99 zł**.",
+      "log": ["czyta README.md", "szuka w sieci: ceny", "zapisuje notatkę"]
+    },
+    "month": {
+      "title": "Podsumowanie miesiąca",
+      "prompt": "Policz",
+      "result": "Miesiąc na plusie: +2,1%.",
+      "log": ["czyta history.json", "liczy zmianę"]
+    },
+    "login": {
+      "title": "Naprawa logowania",
+      "prompt": "[long] Napraw logowanie w alpha"
+    },
+    "trends": {
+      "title": "Trendy rynku",
+      "prompt": "[long] Zbadaj trendy"
+    }
+  },
+  "funnel": {
+    "stages": {
+      "nowa": 16,
+      "napisano": 18,
+      "odpowiedz": 2,
+      "nie": 3,
+      "klient": 1
+    },
+    "hot": [
+      {
+        "name": "Kwiaciarnia Róża",
+        "last": "2026-12-18 odpisali: proszą o demo w przyszłym tygodniu"
+      },
+      {
+        "name": "Studio Forma",
+        "last": "2026-12-17 pytają o cenę"
+      }
+    ],
+    "tool": "Lejek testowy."
+  },
+  "habits": {
+    "meditation": {
+      "name": "Medytacja",
+      "days": "codziennie"
+    },
+    "reading": {
+      "name": "Czytanie 20 min",
+      "days": "pn–pt"
+    },
+    "swimming": {
+      "name": "Basen",
+      "days": "so"
+    }
+  },
+  "player": {
+    "track": "Testowy utwór",
+    "artist": "Zespół Testowy"
+  },
+  "portfolio": {
+    "stocks": "Akcje",
+    "world": "ETF świat",
+    "deposit": "Lokata",
+    "levels": ["pierwszy próg", "drugi próg"],
+    "persona": "Portfel bierzesz narzędziem portfolio.",
+    "step": "sprawdza portfel",
+    "tool": "Portfel testowy."
+  },
+  "review": {
+    "quality": "Dodaje cache z czytelnym interfejsem; jedna nazwa mogłaby być jaśniejsza.",
+    "security": "Zmiana nie niesie ryzyk bezpieczeństwa.",
+    "note": "Pasuje do otaczającego kodu.",
+    "finding": "Niejasna nazwa",
+    "strength": "Mała, skupiona zmiana z testami."
+  }
+}

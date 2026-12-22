@@ -1,0 +1,19 @@
+/* Design tokens: colours and type families. */
+
+:root {
+  --void: #04030b;
+  --holo: #a6f0ff;
+  --holo-dim: rgba(166, 240, 255, 0.55);
+  --holo-faint: rgba(166, 240, 255, 0.16);
+  --plasma: #ff5ad6;
+  --violet: #8c6bff;
+  --amber: #ffc46b;
+  --gain: #5cf2b0;
+  --loss: #ff6b8a;
+  --text: #e8f4ff;
+  --dim: rgba(214, 230, 255, 0.58);
+  --faint: rgba(214, 230, 255, 0.32);
+  --display: 'Unbounded', 'Avenir Next', system-ui, sans-serif;
+  --tech: 'Chakra Petch', 'Avenir Next Condensed', system-ui, sans-serif;
+  --body: 'Avenir Next', system-ui, sans-serif;
+}

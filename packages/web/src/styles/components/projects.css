@@ -1,0 +1,195 @@
+/* Project pane: chooser, header, delegate button, funnel and lists. */
+
+.funnel {
+  display: grid;
+  gap: 8px;
+}
+
+.fstep {
+  display: grid;
+  grid-template-columns: 84px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.fstep .b {
+  height: 2px;
+  background: linear-gradient(90deg, var(--plasma), rgba(255, 90, 214, 0.2));
+  box-shadow: 0 0 8px rgba(255, 90, 214, 0.6);
+  min-width: 3px;
+}
+
+.fstep .n {
+  text-align: right;
+  color: var(--text);
+}
+
+.hot {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.hot div {
+  font-size: 12px;
+  color: var(--faint);
+  line-height: 1.4;
+}
+
+.hot b {
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.projectPane > div {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.phead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.phead h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+
+.phead span {
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.pmeta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-family: var(--tech);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.pmeta b {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.plist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.plist li {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dim);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.plist li .w {
+  font-family: var(--tech);
+  font-size: 11.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.plist li.task {
+  cursor: pointer;
+}
+
+.plist li.task b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.plist .st {
+  font-family: var(--tech);
+  font-size: 11.5px;
+}
+
+.pdelegate {
+  align-self: start;
+  border: 1px solid var(--c, var(--holo));
+  background: color-mix(in srgb, var(--c, var(--holo)) 10%, transparent);
+  color: var(--c, var(--holo));
+  padding: 9px 16px;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.pdelegate:hover {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--c, var(--holo)) 40%, transparent);
+}
+
+.projectPane .hot {
+  display: grid;
+}
+
+.projsel {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.projsel button {
+  flex: 1;
+  padding: 6px 4px;
+  border: 1px solid rgba(166, 240, 255, 0.18);
+  background: none;
+  font-family: var(--tech);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.projsel button.on {
+  border-color: var(--holo);
+  background: rgba(166, 240, 255, 0.12);
+  color: var(--holo);
+}
+
+.projectPane {
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.projectPane > .projsel {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  overflow: visible;
+}
+
+.projectPane > .projsel {
+  flex: none;
+  min-height: 34px;
+}
+
+.projsel button {
+  height: 32px;
+}

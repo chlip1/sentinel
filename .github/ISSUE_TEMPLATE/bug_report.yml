@@ -1,0 +1,91 @@
+name: Bug report
+description: Something does not work as the documentation says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A short, reproducible report gets fixed fastest.
+
+        **Do not paste** tokens, conversations or anything from `data/`, `config.local.json` or your private folder.
+        A security problem goes through the [security policy](https://github.com/chlip1/sentinel/blob/main/SECURITY.md), not here.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the open and closed issues and found nothing about this.
+          required: true
+        - label: It happens on the newest release or on `main`.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      placeholder: After I give Coder a task, its card stays on “queued” although no other agent works.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: On a test instance (`node e2e/instance.mjs`) if you can.
+      placeholder: |
+        1. Start with bin/sentinel
+        2. Press ⌘K and choose “Give a task: Coder”
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Window in a browser
+        - Phone
+        - Notifications
+        - Desktop app
+        - Speech (recognition or voice)
+        - Brain or agents
+        - Terminal
+        - Approvals
+        - Modules
+        - Start, restart or build
+        - Documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the interface
+      options:
+        - Polish
+        - English
+        - Both
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: A release, or the output of `git rev-parse --short HEAD`
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: macOS 15.5, Apple M3, Node 22.12, Chrome 140, Claude Code 2.1
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The relevant lines of `bin/sentinel logs`, without private data. They are formatted as code for you.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots with made-up data, what you already tried, a guess at the cause.

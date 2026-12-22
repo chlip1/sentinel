@@ -1,0 +1,32 @@
+name: Release PR
+
+# Keeps one open "chore(release): vX.Y.Z" pull request with the version and the changelog made from the commit
+# messages. Merging it creates the tag and the GitHub release; nothing is built, deployed or published.
+# See docs/releasing.md, also for the RELEASE_PLEASE_TOKEN secret.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

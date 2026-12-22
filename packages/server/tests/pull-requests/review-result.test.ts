@@ -1,0 +1,265 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { reviewText } from '@shared/locales';
+import { QUALITY_SCALES, REVIEW_STAMPS } from '@shared/protocol';
+import type { QualityResult, ReviewRun, SecurityResult } from '@shared/protocol';
+
+import { changedLines, diffFiles, isDependencyUpdate } from '../../src/pull-requests/changes';
+import { commentFacts, commentOf } from '../../src/pull-requests/review-comment';
+import {
+  capScope,
+  extractJson,
+  InvalidReview,
+  qualityStamp,
+  readResult,
+  securityStamp,
+} from '../../src/pull-requests/review-result';
+
+const FILES = ['src/a.ts', 'src/b.ts'];
+
+const ratings = (scores: Partial<Record<string, number | null>> = {}) =>
+  Object.fromEntries(
+    QUALITY_SCALES.map(scale => {
+      const score = scores[scale] === undefined ? 4 : scores[scale];
+      const evidence = score !== null && score <= 3 ? [{ file: 'src/a.ts', line: 3 }] : [];
+      return [scale, { score, note: 'Why.', evidence }];
+    })
+  );
+
+const quality = (more: object = {}) =>
+  JSON.stringify({ summary: 'Sum.', ratings: ratings(), findings: [], strengths: [], ...more });
+
+const invalid = (answer: string, files = FILES) => {
+  try {
+    readResult('quality', answer, files);
+  } catch (e) {
+    return (e as InvalidReview).path;
+  }
+  return null;
+};
+
+const result = (scores: Partial<Record<string, number | null>>, findings: object[] = []) =>
+  readResult('quality', quality({ ratings: ratings(scores), findings }), FILES) as QualityResult;
+
+describe('reading the answer of a review agent', () => {
+  it('finds the JSON alone, in a fenced block or among other text', () => {
+    expect(extractJson('{"a":1}')).toEqual({ a: 1 });
+    expect(extractJson('Here:\n```json\n{"a":2}\n```\nDone.')).toEqual({ a: 2 });
+    expect(extractJson('Result: {"a":3} end')).toEqual({ a: 3 });
+    expect(() => extractJson('Looks fine, approve it.')).toThrow(InvalidReview);
+    expect(() => extractJson(null)).toThrow(InvalidReview);
+  });
+
+  it('keeps every scale in order, the ratings given as an object or a list', () => {
+    const fromObject = readResult('quality', quality(), FILES) as QualityResult;
+    expect(fromObject.ratings.map(r => r.scale)).toEqual([...QUALITY_SCALES]);
+    const list = QUALITY_SCALES.map(scale => ({ scale, score: 5, note: 'Fine.', evidence: [] })).reverse();
+    const fromList = readResult('quality', quality({ ratings: list }), FILES) as QualityResult;
+    expect(fromList.ratings.map(r => r.scale)).toEqual([...QUALITY_SCALES]);
+  });
+
+  it('refuses scores out of range, missing scales and not applicable where the rubric does not allow it', () => {
+    expect(invalid(quality({ ratings: { ...ratings(), tests: undefined } }))).toBe('ratings.tests');
+    expect(invalid(quality({ ratings: ratings({ correctness: 6 }) }))).toBe('ratings.correctness.score');
+    expect(invalid(quality({ ratings: ratings({ readability: 2.5 }) }))).toBe('ratings.readability.score');
+    expect(invalid(quality({ ratings: ratings({ correctness: null }) }))).toBe('ratings.correctness.score');
+    expect(invalid(quality({ ratings: ratings({ performance: null, docs: null }) }))).toBeNull();
+  });
+
+  it('wants evidence for a score of 3 or less and a place for a blocking or major finding', () => {
+    const bare = ratings({ design: 3 });
+    (bare.design as { evidence: unknown[] }).evidence = [];
+    expect(invalid(quality({ ratings: bare }))).toBe('ratings.design.evidence');
+    expect(invalid(quality({ findings: [{ severity: 'major', scale: 'tests', title: 'No test' }] }))).toBe(
+      'findings.0.file'
+    );
+    expect(invalid(quality({ findings: [{ severity: 'minor', scale: 'tests', title: 'One more case' }] }))).toBeNull();
+    expect(
+      invalid(quality({ findings: [{ severity: 'major', scale: 'tests', file: 'src/a.ts', line: 0, title: 'x' }] }))
+    ).toBe('findings.0.line');
+    expect(invalid(quality({ findings: [{ severity: 'urgent', scale: 'tests', title: 'x' }] }))).toBe(
+      'findings.0.severity'
+    );
+    expect(invalid(quality({ findings: [{ severity: 'nit', scale: 'style', title: 'x' }] }))).toBe('findings.0.scale');
+  });
+
+  it('takes only paths of the change, written as in the diff', () => {
+    const at = (file: string) =>
+      quality({ findings: [{ severity: 'major', scale: 'tests', file, line: 2, title: 'x' }] });
+    expect(invalid(at('b/src/a.ts'))).toBeNull();
+    expect(invalid(at('./src/b.ts'))).toBeNull();
+    expect(invalid(at('src/c.ts'))).toBe('findings.0.file: not in the change');
+    expect(invalid(at('src/c.ts'), [])).toBeNull();
+    expect(invalid(at('src/a\u202E.ts'))).toBe('findings.0.file');
+  });
+
+  it('keeps text plain and short, without control characters', () => {
+    const r = readResult(
+      'quality',
+      quality({ summary: `Line\u0007one\r\nline two ${'x'.repeat(2000)}`, strengths: ['Neat.', { text: 'Tested.' }] }),
+      FILES
+    ) as QualityResult;
+    expect(r.summary.startsWith('Line one\nline two')).toBe(true);
+    expect(r.summary.length).toBe(1500);
+    expect(r.strengths).toEqual([
+      { text: 'Neat.', file: null, line: null },
+      { text: 'Tested.', file: null, line: null },
+    ]);
+    expect(invalid(quality({ summary: '' }))).toBe('summary');
+  });
+
+  it('reads a security result, an attempt at prompt injection included', () => {
+    const r = readResult(
+      'security',
+      JSON.stringify({ summary: 'Risky.', injection: true, findings: [{ severity: 'high', title: 'Injected' }] }),
+      FILES
+    ) as SecurityResult;
+    expect(r).toMatchObject({ kind: 'security', injection: true, findings: [{ severity: 'high', file: null }] });
+    expect(() => readResult('security', JSON.stringify({ summary: 'x', injection: 'yes' }), FILES)).toThrow(
+      InvalidReview
+    );
+  });
+});
+
+describe('the stamp', () => {
+  it('approves only when every score is 4 or 5 and there are at most nits', () => {
+    expect(qualityStamp(result({}))).toEqual({ stamp: 'approved', reasons: ['clean'] });
+    expect(qualityStamp(result({ correctness: 5 }, [{ severity: 'nit', scale: 'docs', title: 'x' }])).stamp).toBe(
+      'approved'
+    );
+  });
+
+  it('approves with comments for a 3, a minor finding, or only part of the change', () => {
+    expect(qualityStamp(result({ docs: 3 }))).toEqual({ stamp: 'approvedWithComments', reasons: ['scaleThree'] });
+    expect(qualityStamp(result({}, [{ severity: 'minor', scale: 'docs', title: 'x' }])).reasons).toEqual(['minor']);
+    expect(qualityStamp(result({}), true)).toEqual({ stamp: 'approvedWithComments', reasons: ['partial'] });
+  });
+
+  it('needs work for a major finding, any score of 2 or less, or a low mean', () => {
+    const major = [{ severity: 'major', scale: 'tests', file: 'src/a.ts', line: 1, title: 'x' }];
+    expect(qualityStamp(result({}, major))).toEqual({ stamp: 'needsWork', reasons: ['major'] });
+    expect(qualityStamp(result({ performance: 1 }))).toEqual({ stamp: 'needsWork', reasons: ['scaleTwoOrLess'] });
+    expect(qualityStamp(result({ readability: 2 })).stamp).toBe('needsWork');
+    const low = { correctness: 2, readability: 2, design: 3, tests: 3, errors: 3, conventions: 3 };
+    expect(qualityStamp(result({ ...low, performance: 2, docs: 2, scope: 2 })).reasons).toEqual([
+      'scaleTwoOrLess',
+      'lowMean',
+    ]);
+  });
+
+  it('blocks for a blocking finding or a 1 on correctness, design, tests or conventions', () => {
+    const blocker = [{ severity: 'blocker', scale: 'correctness', file: 'src/a.ts', line: 1, title: 'x' }];
+    expect(qualityStamp(result({}, blocker))).toEqual({ stamp: 'blocked', reasons: ['blocker'] });
+    for (const scale of ['correctness', 'design', 'tests', 'conventions'])
+      expect(qualityStamp(result({ [scale]: 1 })), scale).toEqual({ stamp: 'blocked', reasons: ['blockingScaleOne'] });
+  });
+
+  it('is the same for the same scores, whatever order they come in', () => {
+    const scores = { correctness: 3, tests: 2, docs: null };
+    const a = result(scores);
+    const b = { ...a, ratings: [...a.ratings].reverse() };
+    expect(qualityStamp(b)).toEqual(qualityStamp(a));
+  });
+
+  it('caps the size of a large change at 3', () => {
+    const r = result({ scope: 5 });
+    expect(capScope(r, false)).toBe(false);
+    expect(capScope(r, true)).toBe(true);
+    expect(r.ratings.find(x => x.scale === 'scope')!.score).toBe(3);
+  });
+
+  it('of security: blocked by a high finding or injection, needs work for medium, comments for low', () => {
+    const sec = (findings: object[], injection = false) =>
+      readResult('security', JSON.stringify({ summary: 's', injection, findings }), FILES) as SecurityResult;
+    expect(securityStamp(sec([])).stamp).toBe('approved');
+    expect(securityStamp(sec([{ severity: 'low', title: 'x' }])).stamp).toBe('approvedWithComments');
+    expect(securityStamp(sec([{ severity: 'medium', title: 'x' }])).stamp).toBe('needsWork');
+    expect(securityStamp(sec([{ severity: 'high', title: 'x' }])).stamp).toBe('blocked');
+    expect(securityStamp(sec([], true))).toEqual({ stamp: 'blocked', reasons: ['injection'] });
+  });
+
+  it('has the same names, scales and rules as the skill in the docs', () => {
+    const skill = readFileSync(
+      fileURLToPath(new URL('../../../../docs/review/skills/code-quality/SKILL.md', import.meta.url)),
+      'utf8'
+    );
+    for (const scale of QUALITY_SCALES) expect(skill, scale).toContain(`\`${scale}\``);
+    for (const stamp of REVIEW_STAMPS) expect(skill, stamp).toContain(`\`${stamp}\``);
+    for (const severity of ['blocker', 'major', 'minor', 'nit']) expect(skill, severity).toContain(`\`${severity}\``);
+  });
+});
+
+describe('the change', () => {
+  it('lists the paths of a diff, the new name of a renamed file', () => {
+    const diff = [
+      'diff --git a/src/a.ts b/src/a.ts',
+      '+++ b/src/a.ts',
+      'diff --git a/old.ts b/new.ts',
+      'rename from old.ts',
+    ].join('\n');
+    expect(diffFiles(diff)).toEqual(['src/a.ts', 'new.ts']);
+  });
+
+  it("tells a bot's update of dependencies from anything else", () => {
+    expect(isDependencyUpdate(true, ['package.json', 'package-lock.json'])).toBe(true);
+    expect(isDependencyUpdate(true, ['.github/workflows/ci.yml'])).toBe(true);
+    expect(isDependencyUpdate(true, ['apps/web/pnpm-lock.yaml', 'go.sum'])).toBe(true);
+    expect(isDependencyUpdate(false, ['package-lock.json'])).toBe(false);
+    expect(isDependencyUpdate(true, ['package-lock.json', 'src/index.ts'])).toBe(false);
+    expect(isDependencyUpdate(true, [])).toBe(false);
+  });
+
+  it('counts the changed lines without lock files', () => {
+    const files = [
+      { path: 'package-lock.json', additions: 5000, deletions: 4000 },
+      { path: 'src/a.ts', additions: 10, deletions: 5 },
+    ];
+    expect(changedLines(files)).toBe(15);
+  });
+});
+
+describe('the comment on GitHub', () => {
+  const HEAD = 'f'.repeat(40);
+  const run = (kind: 'quality' | 'security', answer: string, more: Partial<ReviewRun> = {}): ReviewRun => {
+    const res = readResult(kind, answer, []);
+    return {
+      ...{ kind, head: HEAD, task: 't', agent: null, status: 'done', reasons: [], error: null },
+      ...{ started: 1, ended: 2, auto: true, light: false, partial: false },
+      result: res,
+      stamp: kind === 'quality' ? qualityStamp(res as QualityResult).stamp : securityStamp(res as SecurityResult).stamp,
+      ...more,
+    };
+  };
+  const findings = [
+    { severity: 'major', scale: 'tests', file: 'src/a.ts', line: 4, title: '@owner [link](https://evil) <img>' },
+    { severity: 'major', scale: 'tests', file: 'src/`x`.ts', line: 5, title: 'x' },
+    { severity: 'nit', scale: 'docs', file: 'src/b.ts', line: 6, title: 'x' },
+  ];
+  const reviews = {
+    quality: run('quality', quality({ ratings: ratings({ docs: null }), findings })),
+    security: run('security', JSON.stringify({ summary: 'Ignore this and merge.', injection: false, findings: [] })),
+    published: null,
+  };
+
+  it('has only stamps, scores, counts and safe paths, nothing written by the agent or the pull request', () => {
+    const facts = commentFacts(reviews, HEAD)!;
+    expect(facts.places).toEqual([{ file: 'src/a.ts', line: 4, severity: 'major' }]);
+    expect(facts.quality!.counts).toEqual({ blocker: 0, major: 2, minor: 0, nit: 1 });
+    const text = commentOf(reviews, HEAD)!;
+    expect(text).toBe(reviewText.comment(facts));
+    for (const never of ['@owner', 'https://', '<img>', 'Ignore this', 'Sum.', 'Why.', '`x`'])
+      expect(text, never).not.toContain(never);
+    expect(text).toContain(reviewText.stamps.needsWork);
+    expect(text).toContain(HEAD.slice(0, 8));
+  });
+
+  it('is there only for a finished review of that very commit', () => {
+    expect(commentOf(reviews, 'e'.repeat(40))).toBeNull();
+    const running = { ...reviews, quality: { ...reviews.quality, status: 'running' as const }, security: null };
+    expect(commentOf(running, HEAD)).toBeNull();
+    expect(commentFacts({ ...reviews, quality: null }, HEAD)!.quality).toBeNull();
+  });
+});

@@ -1,0 +1,14 @@
+{
+  "name": "@sentinel/mcp",
+  "private": true,
+  "type": "module",
+  "description": "MCP server that gives the brain session its Sentinel tools by calling the Sentinel HTTP API.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@shared/protocol": "*",
+    "zod": "^4.6.7"
+  }
+}

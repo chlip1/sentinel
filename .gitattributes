@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+
+*.png binary
+*.ico binary
+*.webp binary
+
+# GitHub language statistics: count the product code, not documentation, lock files or test stand-ins.
+docs/** linguist-documentation
+package-lock.json linguist-generated
+e2e/** -linguist-detectable

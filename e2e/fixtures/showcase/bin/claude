@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// A stand-in for the Claude Code CLI for e2e/screenshots.mjs: the brain answers with the showcase reply, agents walk
+// through the steps of their task in e2e/fixtures/showcase/locales and then keep working until they are stopped, or end
+// as the task's `end` says (done or failed).
+import { readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+
+import en from '../locales/en.json' with { type: 'json' };
+import pl from '../locales/pl.json' with { type: 'json' };
+
+const text = process.env.SENTINEL_SHOWCASE_LANGUAGE === 'en' ? en : pl;
+const args = process.argv.slice(2);
+const out = obj => process.stdout.write(JSON.stringify(obj) + '\n');
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const now = Math.floor(Date.now() / 1000);
+const SOON = now + 132 * 60;
+const LATER = now + 4 * 86_400;
+
+const parent = process.ppid;
+setInterval(() => process.ppid !== parent && process.exit(0), 1000).unref();
+
+if (args[0] === 'agents') {
+  process.stdout.write('[]\n');
+  process.exit(0);
+}
+
+if (args[args.indexOf('-p') + 1] === '/usage') {
+  const row = (kind, percent, resets, model) => ({
+    kind,
+    group: kind.split('_')[0],
+    percent,
+    resets_at: new Date(resets * 1000).toISOString(),
+    scope: model ? { model: { display_name: model }, surface: null } : null,
+    severity: 'normal',
+    is_active: kind === 'session',
+  });
+  const limits = [row('session', 34, SOON), row('weekly_all', 58, LATER), row('weekly_scoped', 21, LATER, 'Opus')];
+  out({
+    type: 'assistant',
+    message: { content: [{ type: 'text', text: 'usage' }] },
+    usage_report: { rate_limits: { limits } },
+  });
+  process.exit(0);
+}
+
+if (args.includes('--input-format')) {
+  out({
+    type: 'system',
+    subtype: 'init',
+    session_id: '0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f',
+    model: 'showcase-sonnet',
+  });
+  const rl = createInterface({ input: process.stdin });
+  let queue = Promise.resolve();
+  rl.on('line', line => {
+    let msg;
+    try {
+      msg = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (msg.type === 'control_request') {
+      out({ type: 'control_response', response: { subtype: 'success', request_id: msg.request_id } });
+      return;
+    }
+    if (msg.type !== 'user') return;
+    queue = queue.then(async () => {
+      await sleep(150);
+      out({ type: 'stream_event', event: { type: 'content_block_start', content_block: { type: 'text' } } });
+      for (const delta of text.reply) {
+        out({
+          type: 'stream_event',
+          event: { type: 'content_block_delta', delta: { type: 'text_delta', text: delta } },
+        });
+        await sleep(40);
+      }
+      out({ type: 'stream_event', event: { type: 'content_block_stop' } });
+      const unifiedWindows = {
+        five_hour: { utilization: 0.34, resetsAt: SOON, status: 'allowed' },
+        seven_day: { utilization: 0.58, resetsAt: LATER, status: 'allowed' },
+      };
+      out({ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', unifiedWindows } });
+      out({ type: 'result', subtype: 'success', duration_ms: 420, num_turns: 1 });
+    });
+  });
+  rl.on('close', () => process.exit(0));
+} else {
+  const given = args[args.indexOf('-p') + 1] || '';
+  const prompt = given.startsWith('--') ? readFileSync(0, 'utf8') : given;
+  const task = [...text.tasks, ...text.queue.tasks].find(t => prompt.includes(t.prompt));
+  out({ type: 'system', subtype: 'init', session_id: 'b5e1f7a2-4c3d-4e8f-9a61-0d2c7e9b4f13', cwd: process.cwd() });
+  for (const [name, input] of task?.steps ?? []) {
+    await sleep(150);
+    out({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
+  }
+  if (task?.end) {
+    const ok = task.end === 'done';
+    out({ type: 'result', subtype: ok ? 'success' : 'error_during_execution', result: task.result, num_turns: 2 });
+    process.exit(ok ? 0 : 1);
+  }
+  process.on('SIGTERM', () => process.exit(143));
+  await sleep(3_600_000);
+}

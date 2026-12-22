@@ -1,0 +1,30 @@
+# dependencies and environments
+node_modules/
+.venv/
+.venv*/
+__pycache__/
+*.pyc
+
+# models, voices and local data (private)
+models/
+voices/
+data/
+bench/
+config.local.json
+sentinel-private/
+
+# secrets and local tool settings (never commit them)
+.env*
+*.pem
+*.key
+.claude/settings.local.json
+
+# system
+.DS_Store
+*.log
+
+# build
+dist/
+dist.tmp-*/
+dist.old-*/
+packages/desktop/release/

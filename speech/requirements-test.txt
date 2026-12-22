@@ -1,0 +1,6 @@
+# What `npm run test:speech` needs: the models are stand-ins, so neither MLX nor Piper. Installed by CI.
+# FastAPI runs the HTTP routes and their guard in the tests (speech/tests/test_app.py).
+numpy==2.5.5
+soundfile==0.14.0
+num2words==0.5.14
+fastapi==0.168.3

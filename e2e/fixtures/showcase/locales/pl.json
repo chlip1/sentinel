@@ -1,0 +1,273 @@
+{
+  "locale": "pl-PL",
+  "user": {
+    "name": "Jan",
+    "genitive": "Jana"
+  },
+  "homeLabel": "shop",
+  "agents": {
+    "coder": {
+      "name": "Koder",
+      "role": "Inżynier aplikacji",
+      "short": "kod aplikacji",
+      "project": "shop",
+      "color": "#7fdcff",
+      "worktree": true,
+      "instruction": "Poprawki i funkcje w aplikacji. Testy przed oddaniem, bez deployu."
+    },
+    "researcher": {
+      "name": "Badacz",
+      "role": "Research w sieci",
+      "short": "research w sieci",
+      "project": "notes",
+      "color": "#5fe0a8",
+      "instruction": "Research w internecie: źródła, liczby, sceptycyzm."
+    },
+    "writer": {
+      "name": "Redaktor",
+      "role": "Notatki i opisy wydań",
+      "short": "teksty",
+      "project": "notes",
+      "color": "#ff7ad9",
+      "instruction": "Krótkie, jasne teksty w notatkach."
+    }
+  },
+  "projects": {
+    "shop": "shop",
+    "notes": "notatki"
+  },
+  "commands": [
+    {
+      "label": "shop: co nowego",
+      "ask": "Co się ostatnio zmieniło w sklepie?"
+    },
+    {
+      "label": "Notatki: co nowego",
+      "ask": "Co nowego w notatkach?"
+    }
+  ],
+  "commits": {
+    "notes": [
+      ["Start the chart library notes", 5],
+      ["Add the release checklist", 2]
+    ],
+    "shop": [
+      ["Add the settings page", 10],
+      ["Cache API responses", 6],
+      ["Fix the session refresh", 3],
+      ["Polish the dashboard", 2]
+    ]
+  },
+  "notes": [
+    {
+      "file": "przepisy.md",
+      "text": "# Przepisy na weekend\n\n- szakszuka\n- makaron z cytryną\n",
+      "daysAgo": 1
+    },
+    {
+      "file": "pomysly.md",
+      "text": "# Pomysły na aplikację\n\nCiemny motyw **panelu**.\n",
+      "daysAgo": 4
+    }
+  ],
+  "todos": {
+    "today": "Przejrzeć zmiany w sklepie",
+    "call": "Zadzwonić do biblioteki w sprawie spotkania",
+    "tomorrow": "Kupić kawę",
+    "later": "Umówić serwis roweru",
+    "noDate": "Wycieczka rowerowa, gdy będzie pogoda",
+    "done": "Odnowić domenę"
+  },
+  "reminder": "Spotkanie zespołu",
+  "transcript": {
+    "question": "Coś nowego od agentów?",
+    "answer": "Redaktor skończył opis wydania; jest w notes/release.md."
+  },
+  "card": {
+    "title": "Plan dnia",
+    "markdown": "| Kiedy | Co | Kto |\n|---|---|---|\n| rano | przegląd zmian w sklepie | Ty |\n| w południe | telefon do biblioteki | Ty |\n| w tle | naprawa logowania | Koder |\n| w tle | porównanie bibliotek wykresów | Badacz |\n\n### Na później\n\n- jutro: **kupić kawę**\n- wycieczka rowerowa czeka na pogodę"
+  },
+  "question": "Co mam dziś i co robi zespół?",
+  "reply": [
+    "Na dziś masz dwie rzeczy: ",
+    "przegląd zmian w sklepie i telefon do biblioteki. ",
+    "Koder kończy logowanie, ",
+    "a Badacz porównuje biblioteki wykresów."
+  ],
+  "tasks": [
+    {
+      "agent": "coder",
+      "project": "shop",
+      "title": "Naprawa logowania",
+      "prompt": "Napraw odświeżanie sesji po zalogowaniu.",
+      "steps": [
+        [
+          "Read",
+          {
+            "file_path": "src/auth/session.ts"
+          }
+        ],
+        [
+          "Edit",
+          {
+            "file_path": "src/auth/session.ts"
+          }
+        ],
+        [
+          "Bash",
+          {
+            "command": "npm test -- auth",
+            "description": "Uruchamiam testy logowania"
+          }
+        ]
+      ]
+    },
+    {
+      "agent": "researcher",
+      "project": "notes",
+      "title": "Biblioteki wykresów",
+      "prompt": "Porównaj biblioteki wykresów do panelu.",
+      "steps": [
+        [
+          "WebSearch",
+          {
+            "query": "biblioteki wykresów porównanie"
+          }
+        ],
+        [
+          "Read",
+          {
+            "file_path": "research/wykresy.md"
+          }
+        ],
+        [
+          "Write",
+          {
+            "file_path": "research/wykresy.md"
+          }
+        ]
+      ]
+    }
+  ],
+  "finished": {
+    "agent": "writer",
+    "project": "notes",
+    "title": "Opis nowej wersji",
+    "prompt": "Napisz opis wersji 2.0.",
+    "result": "## Opis wersji 2.0\n\nNowa strona ustawień, szybsze ładowanie dzięki pamięci podręcznej i poprawione odświeżanie sesji.\n\nZapisane w `notes/release.md`.",
+    "log": ["czyta CHANGELOG.md", "zapisuje notes/release.md", "Opis wersji 2.0 gotowy w notes/release.md."]
+  },
+  "terminal": {
+    "prompt": "~/shop $ ",
+    "commands": ["git log --oneline -4", "npm test"]
+  },
+  "approval": {
+    "name": "shop: wdrożenie"
+  },
+  "queue": {
+    "title": "Wydanie sklepu 2.1",
+    "tasks": [
+      {
+        "key": "E",
+        "agent": "coder",
+        "project": "shop",
+        "title": "Migracja starych zamówień",
+        "prompt": "Przenieś stare zamówienia do nowego schematu.",
+        "priority": 1,
+        "steps": [
+          [
+            "Read",
+            {
+              "file_path": "db/orders.sql"
+            }
+          ]
+        ],
+        "end": "failed",
+        "result": "Migracja stanęła: 3 zamówienia nie mają klienta."
+      },
+      {
+        "key": "A",
+        "agent": "coder",
+        "project": "shop",
+        "title": "Poprawka sumy w koszyku",
+        "prompt": "Popraw zaokrąglanie sumy w koszyku.",
+        "steps": [
+          [
+            "Read",
+            {
+              "file_path": "src/cart/total.ts"
+            }
+          ],
+          [
+            "Edit",
+            {
+              "file_path": "src/cart/total.ts"
+            }
+          ]
+        ],
+        "end": "done",
+        "result": "Suma jest zaokrąglana raz, na końcu."
+      },
+      {
+        "key": "B",
+        "agent": "writer",
+        "project": "notes",
+        "title": "Lista zmian",
+        "prompt": "Napisz listę zmian do wersji 2.1.",
+        "after": ["A"],
+        "steps": [
+          [
+            "Read",
+            {
+              "file_path": "CHANGELOG.md"
+            }
+          ],
+          [
+            "Edit",
+            {
+              "file_path": "CHANGELOG.md"
+            }
+          ]
+        ]
+      },
+      {
+        "key": "C",
+        "agent": "researcher",
+        "project": "notes",
+        "title": "Porównanie bramek płatności",
+        "prompt": "Porównaj prowizje trzech bramek płatności.",
+        "after": ["A"],
+        "steps": [
+          [
+            "WebSearch",
+            {
+              "query": "prowizje bramek płatności 2026"
+            }
+          ]
+        ]
+      },
+      {
+        "key": "D",
+        "agent": "writer",
+        "project": "notes",
+        "title": "Opis wydania sklepu",
+        "prompt": "Napisz opis wydania sklepu.",
+        "after": ["B", "C"]
+      },
+      {
+        "key": "F",
+        "agent": "coder",
+        "project": "shop",
+        "title": "Usunięcie starych kolumn",
+        "prompt": "Usuń stare kolumny z tabeli zamówień.",
+        "after": ["E"]
+      }
+    ],
+    "later": {
+      "agent": "writer",
+      "project": "notes",
+      "title": "Tygodniowe podsumowanie",
+      "prompt": "Napisz tygodniowe podsumowanie notatek."
+    }
+  }
+}

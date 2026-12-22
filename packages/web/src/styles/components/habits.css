@@ -1,0 +1,177 @@
+/* Habits tab: today's ring, habit cards and the 14-day strip. */
+
+#habitPane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+#habitPane .todoAdd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 4px;
+  padding: 0 12px;
+  border: 1px solid rgba(166, 240, 255, 0.22);
+  background: rgba(166, 240, 255, 0.04);
+}
+
+#habitPane .todoAdd input {
+  border: 0;
+  padding: 10px 0;
+  font-size: 14px;
+  width: 100%;
+  outline: none;
+  background: none;
+}
+
+#habitPane .plus {
+  color: var(--holo);
+  font-size: 18px;
+  font-family: var(--tech);
+}
+
+.hsum {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 2px 10px;
+}
+
+.hsum b {
+  display: block;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.hsum i {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.ring {
+  --p: 0;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--gain) calc(var(--p) * 1%), rgba(166, 240, 255, 0.1) 0);
+  box-shadow: 0 0 20px rgba(92, 242, 176, 0.25);
+  position: relative;
+}
+
+.ring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: #0c1026;
+}
+
+.ring span {
+  position: relative;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.habit {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  padding: 11px 12px;
+  border-left: 2px solid var(--amber);
+  background: linear-gradient(90deg, rgba(166, 240, 255, 0.07), rgba(166, 240, 255, 0.02));
+}
+
+.habit.done {
+  border-left-color: var(--gain);
+}
+
+.habit.off {
+  border-left-color: rgba(166, 240, 255, 0.2);
+  opacity: 0.6;
+}
+
+.hcheck {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0 3px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--amber);
+  background: none;
+  padding: 0;
+  transition:
+    background 200ms,
+    box-shadow 200ms;
+}
+
+.habit.done .hcheck {
+  border-color: var(--gain);
+  background: var(--gain);
+  box-shadow: 0 0 14px var(--gain);
+}
+
+.hcheck:disabled {
+  border-color: rgba(166, 240, 255, 0.25);
+  cursor: default;
+}
+
+.hname {
+  font-size: 15px;
+  color: #f2f8ff;
+}
+
+.habit.done .hname {
+  color: var(--dim);
+}
+
+.hmeta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-family: var(--tech);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.hmeta .streak {
+  color: var(--amber);
+}
+
+.hcells {
+  display: flex;
+  gap: 3px;
+  margin-top: 7px;
+}
+
+.hcells i {
+  width: 12px;
+  height: 6px;
+  background: rgba(166, 240, 255, 0.08);
+}
+
+.hcells i.ok {
+  background: var(--gain);
+  box-shadow: 0 0 6px rgba(92, 242, 176, 0.6);
+}
+
+.hcells i.miss {
+  background: rgba(255, 107, 138, 0.55);
+}
+
+.hcells i.rest {
+  background: rgba(166, 240, 255, 0.04);
+}
+
+.hcells i.na {
+  background: transparent;
+  outline: 1px dashed rgba(166, 240, 255, 0.08);
+}

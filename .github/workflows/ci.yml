@@ -1,0 +1,98 @@
+name: CI
+
+# One Linux job runs everything, so a change waits for one runner instead of several. The macOS job is slower and
+# scarcer, so it runs only for a pull request that touches what Linux cannot check (the Touch ID helper, packing the
+# desktop app, the zsh commands), or by hand.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also run the macOS job
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      macos: ${{ steps.changes.outputs.macos }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: changes
+        name: Does the pull request need a Mac
+        if: github.event_name == 'pull_request'
+        run: |
+          mac='^(bin/(sentinel|self-restart)$|scripts/.*\.sh$|packages/desktop/(native/|scripts/(build|pack)\.mjs$|package\.json$)|packages/(desktop|server)/src/platform/(macos|macos-terminal|posix|protected-file|login-shell|touch-id|run)\.ts$|\.github/workflows/ci\.yml$)'
+          if git diff --name-only HEAD^1 HEAD | grep -E "$mac"; then echo 'macos=true' >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: npx --no -- commitlint --from "$BASE" --to "$HEAD" --verbose
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - name: Build (already typechecked)
+        run: npm run build -- --no-check
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: speech/requirements-test.txt
+      - name: Speech tests
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --quiet --disable-pip-version-check -r speech/requirements-test.txt
+          npm run test:speech
+
+  macos:
+    needs: check
+    if: needs.check.outputs.macos == 'true' || inputs.macos
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Syntax of the zsh commands
+        run: for f in bin/sentinel bin/self-restart scripts/*.sh scripts/*/*.sh; do zsh -n "$f"; done
+      - name: Tests that depend on the system
+        run: npx --no -- vitest run packages/desktop packages/server/tests/platform packages/server/tests/terminal scripts
+      - name: Pack the desktop app with the Touch ID helper
+        run: |
+          npm run desktop:pack
+          test -x packages/desktop/dist/native/Sentinel

@@ -1,0 +1,372 @@
+/* To-do list: add field, groups by due date, due badges and reminders. */
+
+.todoAdd input {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--holo-faint);
+  padding: 6px 0;
+  font-size: 13px;
+  outline: none;
+  color: var(--text);
+}
+
+.todoAdd input::placeholder {
+  color: var(--faint);
+}
+
+.todoAdd input:focus {
+  border-color: var(--holo-dim);
+}
+
+.todos {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-height: 190px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.todos li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.todos .box {
+  width: 11px;
+  height: 11px;
+  margin-top: 4px;
+  transform: rotate(45deg);
+  border: 1px solid var(--holo-dim);
+  background: none;
+  padding: 0;
+}
+
+.todos li.done {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.todos li.done .box {
+  background: var(--gain);
+  border-color: var(--gain);
+}
+
+.todos .tag {
+  font-family: var(--tech);
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.todos .rm {
+  border: 0;
+  background: none;
+  color: var(--faint);
+  opacity: 0;
+}
+
+.todos li:hover .rm {
+  opacity: 1;
+}
+
+.due {
+  font-family: var(--tech);
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+.due.late {
+  color: var(--loss);
+}
+
+.due.today {
+  color: var(--amber);
+}
+
+.due.soon {
+  color: var(--holo);
+}
+
+.empty {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.reminders {
+  margin-top: 8px;
+  display: grid;
+  gap: 3px;
+}
+
+.reminders div {
+  display: flex;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.reminders time {
+  font-family: var(--tech);
+  color: var(--amber);
+  min-width: 64px;
+}
+
+.todos li.empty {
+  display: block;
+}
+
+.todoPanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.todoPanel .todos {
+  max-height: none;
+  flex: 1;
+  gap: 4px;
+}
+
+.todoPanel .todos li {
+  font-size: 15px;
+  padding: 8px 0;
+  grid-template-columns: 22px 1fr auto;
+  border-bottom: 1px solid rgba(166, 240, 255, 0.06);
+}
+
+.todoPanel .todos .box {
+  width: 13px;
+  height: 13px;
+  margin-top: 5px;
+}
+
+.todoPanel .todoAdd input {
+  font-size: 15px;
+  padding: 10px 0;
+}
+
+.todoPanel .todos .tag {
+  font-size: 12px;
+}
+
+.todoPanel .todos {
+  align-content: start;
+  overflow: auto;
+}
+
+.todoPanel .todoAdd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 0 12px;
+  border: 1px solid rgba(166, 240, 255, 0.22);
+  background: rgba(166, 240, 255, 0.04);
+}
+
+.todoPanel .todoAdd:focus-within {
+  border-color: var(--holo);
+  box-shadow: 0 0 18px rgba(166, 240, 255, 0.15);
+}
+
+.todoPanel .todoAdd .plus {
+  font-family: var(--tech);
+  font-size: 18px;
+  color: var(--holo);
+}
+
+.todoPanel .todoAdd input {
+  border: 0;
+  padding: 11px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.todoPanel .todoAdd input::placeholder {
+  color: rgba(214, 230, 255, 0.5);
+}
+
+.todoPanel .todos {
+  gap: 6px;
+}
+
+.todoPanel .todos li.titem {
+  --g: rgba(166, 240, 255, 0.35);
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 11px 10px 11px 12px;
+  border: 0;
+  border-left: 2px solid var(--g);
+  background: linear-gradient(90deg, rgba(166, 240, 255, 0.07), rgba(166, 240, 255, 0.02));
+  font-size: 15px;
+}
+
+.todoPanel .todos li.titem:hover {
+  background: linear-gradient(90deg, rgba(166, 240, 255, 0.11), rgba(166, 240, 255, 0.03));
+}
+
+.todos li.g-late {
+  --g: var(--loss);
+}
+
+.todos li.g-today {
+  --g: var(--amber);
+}
+
+.todos li.g-soon {
+  --g: var(--holo);
+}
+
+.todos li.g-later,
+.todos li.g-none {
+  --g: rgba(166, 240, 255, 0.25);
+}
+
+.ttext {
+  color: #f2f8ff;
+  line-height: 1.35;
+}
+
+.tmeta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.chipp,
+.tmeta .due {
+  font-family: var(--tech);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 1px 7px;
+  border: 1px solid rgba(166, 240, 255, 0.25);
+  color: var(--dim);
+  margin: 0;
+}
+
+.tmeta .due.late {
+  border-color: rgba(255, 107, 138, 0.5);
+  color: var(--loss);
+}
+
+.tmeta .due.today {
+  border-color: rgba(255, 196, 107, 0.5);
+  color: var(--amber);
+}
+
+.tmeta .due.soon {
+  border-color: rgba(166, 240, 255, 0.5);
+  color: var(--holo);
+}
+
+.todoPanel .todos .box {
+  margin-top: 4px;
+  border-color: var(--g);
+}
+
+.todoPanel .todos .rm {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* a group heading is a list item too, so it resets the row's grid, padding, size and line */
+.tgroup,
+.todos li.tgroup,
+.todoPanel .todos li.tgroup {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--tech);
+  font-weight: 600;
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.tgroup {
+  color: var(--dim);
+}
+
+.tgroup:first-child,
+.todos li.tgroup:first-child {
+  margin-top: 0;
+}
+
+.tgroup .tlabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tgroup .tnum {
+  flex: none;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.tgroup.g-late {
+  color: var(--loss);
+}
+
+.tgroup.g-today {
+  color: var(--amber);
+}
+
+.tempty {
+  display: grid;
+  gap: 4px;
+  padding: 16px 14px;
+  border: 1px dashed rgba(166, 240, 255, 0.2);
+  font-size: 13.5px;
+  color: var(--dim);
+}
+
+.tempty b {
+  font-family: var(--tech);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--holo);
+  font-weight: 600;
+}
+
+.todoPanel .todos li.titem.done .ttext {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.todoPanel .todos li.titem.g-late {
+  --g: var(--loss);
+}
+
+.todoPanel .todos li.titem.g-today {
+  --g: var(--amber);
+}
+
+.todoPanel .todos li.titem.g-soon {
+  --g: var(--holo);
+}
+
+.todoPanel .todos li.tempty {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 16px 14px;
+}

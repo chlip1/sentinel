@@ -1,0 +1,44 @@
+/* Phone: the request takes the whole screen, with the buttons within reach of the thumb. */
+
+body.mobile .appr {
+  place-items: stretch;
+  padding: var(--sat) 0 var(--sab);
+  background: var(--void);
+}
+
+body.mobile .apprBox {
+  width: auto;
+  border: 0;
+  box-shadow: none;
+}
+
+body.mobile .apprBox > .c {
+  display: none;
+}
+
+body.mobile .appr .hudHead {
+  padding: 2px 4px 2px 14px;
+}
+
+body.mobile .appr .x {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+body.mobile .apprBody {
+  padding: 12px 14px;
+}
+
+body.mobile .apprFoot {
+  padding: 10px 14px 12px;
+}
+
+body.mobile .apprButtons button {
+  flex: 1;
+  min-height: 48px;
+}
+
+body.mobile .apprStrip {
+  top: calc(var(--sat) + 52px);
+  min-height: 44px;
+}

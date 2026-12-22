@@ -1,0 +1,172 @@
+/* Phone: projects. */
+
+/* Projects */
+body.mobile .projectPane .projsel {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin: 0 0 16px;
+  padding: 3px;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: rgba(8, 8, 24, 0.7);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.mobile .projsel button,
+body.mobile .ltabs button,
+body.mobile .sortbar button {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font-family: var(--tech);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+body.mobile .projsel button.on,
+body.mobile .ltabs button.on,
+body.mobile .sortbar button.on {
+  background: linear-gradient(180deg, rgba(166, 240, 255, 0.22), rgba(166, 240, 255, 0.12));
+  color: #f4faff;
+  box-shadow:
+    inset 0 0 0 1px rgba(166, 240, 255, 0.28),
+    0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+body.mobile .ltabs button.on::after {
+  display: none;
+}
+
+body.mobile #projectPane {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+body.mobile #projectPane > div:first-child {
+  padding: 16px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+}
+
+body.mobile .phead {
+  align-items: baseline;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+body.mobile .phead h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 22px;
+}
+
+body.mobile .phead span {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(166, 240, 255, 0.07);
+  font-family: var(--tech);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+body.mobile .pmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13.5px;
+  color: var(--dim);
+}
+
+body.mobile .pdelegate {
+  width: 100%;
+  min-height: 50px;
+  margin: 12px 0 0;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+body.mobile #projectPane section {
+  margin: 0;
+}
+
+body.mobile .plist {
+  margin: 0;
+  padding: 0;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+  overflow: hidden;
+}
+
+body.mobile .plist li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 50px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+body.mobile .plist li + li {
+  box-shadow: inset 0 1px var(--m-sep);
+}
+
+body.mobile .plist li .w,
+body.mobile .plist .st {
+  flex: none;
+  font-family: var(--tech);
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+body.mobile .plist li.task b {
+  font-weight: 600;
+}
+
+body.mobile .plist li.empty {
+  display: block;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+body.mobile .funnel,
+body.mobile .hot {
+  padding: 14px 16px;
+  border-radius: var(--m-radius);
+  background: var(--m-card);
+}
+
+body.mobile .hot div {
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body.mobile .hot div + div {
+  box-shadow: inset 0 1px var(--m-sep);
+}

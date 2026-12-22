@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/chlip1/sentinel/blob/main/SECURITY.md
+    about: 'Never in an issue: the security policy says how to report privately.'
+  - name: Read the documentation
+    url: https://github.com/chlip1/sentinel/blob/main/docs/README.md
+    about: Setup, configuration, the phone, the terminal, approvals and how it all works.

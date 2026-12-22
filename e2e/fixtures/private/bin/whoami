@@ -1,0 +1,4 @@
+#!/bin/zsh
+# e2e fixture for `sentinel <command>`: prints what the command gets from the core.
+echo "root=$SENTINEL_ROOT url=$SENTINEL_URL args=$*"
+node -e 'import(process.env.SENTINEL_ROOT + "/dist/server/sdk.js").then(m => console.log("sdk port", m.config.port, "save", typeof m.save))'

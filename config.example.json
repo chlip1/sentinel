@@ -1,0 +1,39 @@
+{
+  "home": "~/code/my-app",
+  "user": { "name": "Jan", "genitive": "Jana" },
+  "agents": {
+    "coder": {
+      "name": "Koder",
+      "role": "Inżynier aplikacji",
+      "short": "kod aplikacji",
+      "repo": "~/code/my-app",
+      "color": "#7fdcff",
+      "worktree": true,
+      "instruction": "Poprawki i funkcje w aplikacji zgodnie z AGENTS.md repo. Zmiany w osobnym worktree, testy przed oddaniem, bez deployu."
+    },
+    "researcher": {
+      "name": "Badacz",
+      "role": "Research w sieci",
+      "short": "research w sieci",
+      "repo": "~/notes",
+      "color": "#5fe0a8",
+      "instruction": "Research w internecie: źródła, liczby, sceptycyzm. Wynik zapisz jako notatkę research/<temat>.md i podaj ścieżkę w podsumowaniu."
+    }
+  },
+  "maxParallel": 2,
+  "voice": "pl_PL-mc_speech-medium",
+  "ui": {
+    "commands": [{ "label": "my-app: co nowego", "ask": "Co się ostatnio zmieniło w my-app?" }]
+  },
+  "speech": {
+    "fixes": [["\\bmaj ?ap\\b", "my-app"]],
+    "say": [["my-app", "maj ap"]],
+    "whisperPrompt": "Rozmowa o my-app i zadaniach."
+  },
+  "pullRequests": {
+    "repos": ["my-org/my-app"],
+    "poll": 5,
+    "autoReview": { "enabled": true, "maxParallel": 2, "maxPerDay": 24 },
+    "publish": { "auto": false, "repos": [] }
+  }
+}

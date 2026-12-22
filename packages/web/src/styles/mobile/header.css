@@ -1,0 +1,69 @@
+/* Phone: header and the settings menu above the mini player. */
+
+/* header */
+body.mobile .top {
+  order: 1;
+  position: relative !important;
+  inset: auto !important;
+  flex: none;
+  height: 48px;
+  padding: 0 6px 0 12px;
+  gap: 8px;
+}
+
+body.mobile .mark {
+  gap: 9px;
+  min-width: 0;
+}
+
+body.mobile .mark .logo {
+  width: 28px;
+  height: 28px;
+}
+
+body.mobile .mark .word {
+  font-size: 11.5px;
+  letter-spacing: 0.3em;
+}
+
+body.mobile .top .right {
+  gap: 2px;
+}
+
+body.mobile #stateBtn {
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+body.mobile .top .icon {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+  justify-content: center;
+}
+
+body.mobile .settings {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  right: 0;
+  width: auto !important;
+  max-height: calc(100dvh - var(--sat) - var(--sab) - 80px);
+  overflow-y: auto;
+}
+
+body.mobile .settings select,
+body.mobile .settings input {
+  font-size: 16px;
+}
+
+body.mobile .settings .day {
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* settings above the mini player and the content */
+body.mobile .top {
+  z-index: 30;
+}

@@ -1,0 +1,272 @@
+{
+  "locale": "en-GB",
+  "user": {
+    "name": "Alex"
+  },
+  "homeLabel": "shop",
+  "agents": {
+    "coder": {
+      "name": "Coder",
+      "role": "Application engineer",
+      "short": "application code",
+      "project": "shop",
+      "color": "#7fdcff",
+      "worktree": true,
+      "instruction": "Fixes and features in the app. Tests before handing over, no deploys."
+    },
+    "researcher": {
+      "name": "Scout",
+      "role": "Web research",
+      "short": "web research",
+      "project": "notes",
+      "color": "#5fe0a8",
+      "instruction": "Research on the web: sources, numbers, scepticism."
+    },
+    "writer": {
+      "name": "Editor",
+      "role": "Notes and release texts",
+      "short": "writing",
+      "project": "notes",
+      "color": "#ff7ad9",
+      "instruction": "Short, clear texts in the notes."
+    }
+  },
+  "projects": {
+    "shop": "shop",
+    "notes": "notes"
+  },
+  "commands": [
+    {
+      "label": "shop: what changed",
+      "ask": "What changed in the shop lately?"
+    },
+    {
+      "label": "Notes: what's new",
+      "ask": "What is new in my notes?"
+    }
+  ],
+  "commits": {
+    "notes": [
+      ["Start the chart library notes", 5],
+      ["Add the release checklist", 2]
+    ],
+    "shop": [
+      ["Add the settings page", 10],
+      ["Cache API responses", 6],
+      ["Fix the session refresh", 3],
+      ["Polish the dashboard", 2]
+    ]
+  },
+  "notes": [
+    {
+      "file": "weekend-recipes.md",
+      "text": "# Weekend recipes\n\n- shakshuka\n- lemon pasta\n",
+      "daysAgo": 1
+    },
+    {
+      "file": "app-ideas.md",
+      "text": "# App ideas\n\nA dark mode for the **dashboard**.\n",
+      "daysAgo": 4
+    }
+  ],
+  "todos": {
+    "today": "Review the changes in the shop",
+    "call": "Call the library about the event",
+    "tomorrow": "Buy coffee",
+    "later": "Book the bike service",
+    "noDate": "A bike trip when the weather is good",
+    "done": "Renew the domain"
+  },
+  "reminder": "Stand-up with the team",
+  "transcript": {
+    "question": "Anything new from the agents?",
+    "answer": "Editor finished the release notes; they are in notes/release.md."
+  },
+  "card": {
+    "title": "Plan for the day",
+    "markdown": "| When | What | Who |\n|---|---|---|\n| morning | review the changes in the shop | you |\n| noon | call the library | you |\n| in the background | fix the login | Coder |\n| in the background | compare chart libraries | Scout |\n\n### Later\n\n- tomorrow: **buy coffee**\n- the bike trip waits for good weather"
+  },
+  "question": "What's on today, and what is the team doing?",
+  "reply": [
+    "Two things today: ",
+    "reviewing the changes in the shop and a call to the library. ",
+    "Coder is finishing the login fix, ",
+    "and Scout is comparing chart libraries."
+  ],
+  "tasks": [
+    {
+      "agent": "coder",
+      "project": "shop",
+      "title": "Login fix",
+      "prompt": "Fix the session refresh after logging in.",
+      "steps": [
+        [
+          "Read",
+          {
+            "file_path": "src/auth/session.ts"
+          }
+        ],
+        [
+          "Edit",
+          {
+            "file_path": "src/auth/session.ts"
+          }
+        ],
+        [
+          "Bash",
+          {
+            "command": "npm test -- auth",
+            "description": "Running the login tests"
+          }
+        ]
+      ]
+    },
+    {
+      "agent": "researcher",
+      "project": "notes",
+      "title": "Chart libraries",
+      "prompt": "Compare chart libraries for the dashboard.",
+      "steps": [
+        [
+          "WebSearch",
+          {
+            "query": "chart libraries comparison"
+          }
+        ],
+        [
+          "Read",
+          {
+            "file_path": "research/charts.md"
+          }
+        ],
+        [
+          "Write",
+          {
+            "file_path": "research/charts.md"
+          }
+        ]
+      ]
+    }
+  ],
+  "finished": {
+    "agent": "writer",
+    "project": "notes",
+    "title": "Release notes",
+    "prompt": "Write the notes for version 2.0.",
+    "result": "## Release notes for 2.0\n\nA new settings page, faster loading thanks to the cache, and a fixed session refresh.\n\nSaved in `notes/release.md`.",
+    "log": ["reads CHANGELOG.md", "writes notes/release.md", "The notes for 2.0 are ready in notes/release.md."]
+  },
+  "terminal": {
+    "prompt": "~/shop $ ",
+    "commands": ["git log --oneline -4", "npm test"]
+  },
+  "approval": {
+    "name": "shop: deployment"
+  },
+  "queue": {
+    "title": "Shop release 2.1",
+    "tasks": [
+      {
+        "key": "E",
+        "agent": "coder",
+        "project": "shop",
+        "title": "Migrate the old orders",
+        "prompt": "Migrate the old orders to the new schema.",
+        "priority": 1,
+        "steps": [
+          [
+            "Read",
+            {
+              "file_path": "db/orders.sql"
+            }
+          ]
+        ],
+        "end": "failed",
+        "result": "The migration stopped: 3 orders have no customer."
+      },
+      {
+        "key": "A",
+        "agent": "coder",
+        "project": "shop",
+        "title": "Fix the checkout total",
+        "prompt": "Fix the rounding of the checkout total.",
+        "steps": [
+          [
+            "Read",
+            {
+              "file_path": "src/cart/total.ts"
+            }
+          ],
+          [
+            "Edit",
+            {
+              "file_path": "src/cart/total.ts"
+            }
+          ]
+        ],
+        "end": "done",
+        "result": "The total is rounded once, at the end."
+      },
+      {
+        "key": "B",
+        "agent": "writer",
+        "project": "notes",
+        "title": "Update the changelog",
+        "prompt": "Write the changelog for 2.1.",
+        "after": ["A"],
+        "steps": [
+          [
+            "Read",
+            {
+              "file_path": "CHANGELOG.md"
+            }
+          ],
+          [
+            "Edit",
+            {
+              "file_path": "CHANGELOG.md"
+            }
+          ]
+        ]
+      },
+      {
+        "key": "C",
+        "agent": "researcher",
+        "project": "notes",
+        "title": "Compare payment providers",
+        "prompt": "Compare the fees of three payment providers.",
+        "after": ["A"],
+        "steps": [
+          [
+            "WebSearch",
+            {
+              "query": "payment provider fees 2026"
+            }
+          ]
+        ]
+      },
+      {
+        "key": "D",
+        "agent": "writer",
+        "project": "notes",
+        "title": "Release notes for the shop",
+        "prompt": "Write the release notes of the shop.",
+        "after": ["B", "C"]
+      },
+      {
+        "key": "F",
+        "agent": "coder",
+        "project": "shop",
+        "title": "Drop the old order columns",
+        "prompt": "Drop the old columns of the orders table.",
+        "after": ["E"]
+      }
+    ],
+    "later": {
+      "agent": "writer",
+      "project": "notes",
+      "title": "Weekly digest",
+      "prompt": "Write the weekly digest of the notes."
+    }
+  }
+}

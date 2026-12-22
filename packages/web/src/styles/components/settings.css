@@ -1,0 +1,135 @@
+/* The settings menu under the header. */
+
+.settings {
+  position: absolute;
+  top: 54px;
+  right: 24px;
+  width: 340px;
+  padding: 16px 18px 14px;
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(160deg, rgba(20, 36, 64, 0.92), rgba(16, 10, 40, 0.94));
+  border: 1px solid rgba(166, 240, 255, 0.18);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(120, 180, 255, 0.1);
+  backdrop-filter: blur(16px);
+  animation: holoInModal 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 30;
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+.srow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  border-bottom: 1px solid rgba(166, 240, 255, 0.07);
+}
+
+.srow .sl {
+  font-family: var(--tech);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--holo-dim);
+}
+
+.srow .pill {
+  padding: 0;
+  color: var(--text);
+}
+
+.srow select {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font-family: var(--tech);
+  font-size: 12.5px;
+  text-align: right;
+  outline: none;
+  cursor: pointer;
+}
+
+.srow select option {
+  background: #0c1024;
+}
+
+/* A line under a read-only row: the command that changes it. */
+.shint {
+  margin-top: -2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(166, 240, 255, 0.07);
+  font-family: var(--tech);
+  font-size: 11px;
+  color: var(--holo-dim);
+  text-align: right;
+}
+
+.shint[hidden] {
+  display: none;
+}
+
+.sactions {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.settings {
+  top: 56px;
+  right: 0;
+}
+
+.settings {
+  width: min(370px, 26vw);
+  background: linear-gradient(170deg, rgba(16, 24, 50, 0.985), rgba(11, 8, 30, 0.99));
+  border-color: rgba(166, 240, 255, 0.22);
+  top: 59px;
+  right: -1px;
+}
+
+.settings {
+  width: min(350px, 25vw);
+}
+
+.srow:has(+ .shint:not([hidden])) {
+  border-bottom: 0;
+}
+
+.srow input[type='time'] {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font-family: var(--tech);
+  font-size: 12.5px;
+  text-align: right;
+  outline: none;
+  color-scheme: dark;
+}
+
+.srow .days {
+  display: flex;
+  gap: 3px;
+}
+
+.srow .day {
+  min-width: 24px;
+  padding: 3px 4px;
+  border: 1px solid rgba(166, 240, 255, 0.14);
+  background: transparent;
+  color: var(--holo-dim);
+  font-family: var(--tech);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.srow .day.on {
+  border-color: rgba(166, 240, 255, 0.5);
+  color: var(--text);
+  background: rgba(166, 240, 255, 0.1);
+}

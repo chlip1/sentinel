@@ -1,0 +1,9 @@
+# The speech service on Windows (docs/windows.md): python -m pip install -r speech/requirements-windows.txt
+# Parakeet on ONNX Runtime, Piper and the HTTP service. Whisper is optional: pip install faster-whisper==1.2.1
+onnx-asr[cpu,hub]==0.13.0
+piper-tts==1.9.2
+numpy==2.5.5
+soundfile==0.14.0
+num2words==0.5.14
+fastapi==0.168.4
+uvicorn==0.58.0

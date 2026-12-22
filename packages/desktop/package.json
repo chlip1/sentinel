@@ -1,0 +1,22 @@
+{
+  "name": "@sentinel/desktop",
+  "productName": "Sentinel",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "description": "Sentinel desktop app: a thin Electron shell around the window the Sentinel server serves.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "pack": "npm run build && node scripts/pack.mjs",
+    "icons": "node scripts/icons.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^2.1.3",
+    "@electron/packager": "^20.3.1",
+    "@shared/locales": "*",
+    "@shared/protocol": "*",
+    "electron": "^45.8.2"
+  }
+}

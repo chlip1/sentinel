@@ -1,0 +1,94 @@
+{
+  "login": "alex",
+  "repos": {
+    "acme/shop": {
+      "requested": [145],
+      "open": [
+        {
+          "number": 142,
+          "author": { "login": "alex" },
+          "title": "Fix the session refresh after logging in",
+          "daysAgo": 2,
+          "updatedDaysAgo": 0.1,
+          "reviewDecision": "APPROVED",
+          "checks": ["SUCCESS", "SUCCESS"],
+          "additions": 48,
+          "deletions": 12,
+          "changedFiles": 3,
+          "headRefName": "fix/session-refresh"
+        },
+        {
+          "number": 145,
+          "author": { "login": "maya" },
+          "title": "Cache API responses for a minute",
+          "daysAgo": 0.2,
+          "updatedDaysAgo": 0.05,
+          "reviewDecision": "REVIEW_REQUIRED",
+          "checks": ["SUCCESS", "PENDING"],
+          "additions": 96,
+          "deletions": 8,
+          "changedFiles": 4,
+          "headRefName": "feat/api-cache"
+        },
+        {
+          "number": 147,
+          "author": { "login": "dependabot", "__typename": "Bot" },
+          "title": "Bump vite from 6.0.1 to 6.0.7",
+          "daysAgo": 0.6,
+          "updatedDaysAgo": 0.3,
+          "reviewDecision": null,
+          "checks": ["SUCCESS"],
+          "additions": 3,
+          "deletions": 3,
+          "changedFiles": 1,
+          "headRefName": "dependabot/npm_and_yarn/vite-6.0.7"
+        },
+        {
+          "number": 139,
+          "author": { "login": "sam" },
+          "title": "Paginate the order history",
+          "daysAgo": 5,
+          "updatedDaysAgo": 1,
+          "isDraft": true,
+          "reviewDecision": "REVIEW_REQUIRED",
+          "checks": ["FAILURE"],
+          "additions": 210,
+          "deletions": 37,
+          "changedFiles": 9,
+          "headRefName": "feat/order-pages"
+        }
+      ]
+    },
+    "acme/notes": {
+      "requested": [29],
+      "open": [
+        {
+          "number": 31,
+          "author": { "login": "alex" },
+          "title": "Add the release notes for 2.0",
+          "daysAgo": 1,
+          "updatedDaysAgo": 0.4,
+          "reviewDecision": "CHANGES_REQUESTED",
+          "checks": ["FAILURE", "SUCCESS"],
+          "additions": 64,
+          "deletions": 0,
+          "changedFiles": 2,
+          "headRefName": "docs/release-2.0"
+        },
+        {
+          "number": 29,
+          "author": { "login": "jonas" },
+          "title": "Translate the settings page",
+          "daysAgo": 3,
+          "updatedDaysAgo": 0.8,
+          "reviewDecision": "REVIEW_REQUIRED",
+          "checks": ["SUCCESS"],
+          "additions": 40,
+          "deletions": 2,
+          "changedFiles": 3,
+          "headRefName": "feat/settings-de"
+        }
+      ]
+    }
+  }
+}

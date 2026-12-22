@@ -1,0 +1,106 @@
+/* Work log and notes. */
+
+.activity {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: 18px;
+}
+
+.activity span {
+  font-family: var(--tech);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: rise 260ms ease-out;
+}
+
+.activity span::before {
+  content: '◆ ';
+  font-size: 8px;
+  color: var(--holo-dim);
+}
+
+.activity span.task {
+  color: var(--amber);
+}
+
+.activity span.task::before {
+  color: var(--amber);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.workPane {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.worklog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.worklog li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(166, 240, 255, 0.08);
+  font-family: var(--tech);
+  font-size: 12px;
+}
+
+.worklog time {
+  color: var(--faint);
+}
+
+.worklog b {
+  color: var(--holo);
+  font-weight: 600;
+}
+
+.worklog li.task b {
+  color: var(--amber);
+}
+
+.worklog span {
+  grid-column: 1 / -1;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--tech);
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.notes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(166, 240, 255, 0.08);
+  cursor: pointer;
+}
+
+.notes b {
+  color: var(--text);
+  font-weight: 500;
+}

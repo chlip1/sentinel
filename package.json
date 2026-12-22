@@ -1,0 +1,54 @@
+{
+  "name": "sentinel",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "description": "Local voice assistant: one continuous Claude Code session plus a team of background agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "shared/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server/index.js",
+    "typecheck": "tsc -p shared/protocol && tsc -p shared/locales && tsc -p packages/server && tsc -p packages/mcp && tsc -p packages/web && tsc -p packages/web/worker && tsc -p packages/desktop",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:speech": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s speech/tests -t speech",
+    "commitlint": "commitlint --from origin/main",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "desktop": "npm start -w @sentinel/desktop",
+    "desktop:pack": "npm run pack -w @sentinel/desktop",
+    "e2e:desktop": "npm run build -w @sentinel/desktop && node e2e/desktop.mjs",
+    "e2e:push": "node e2e/push.mjs",
+    "e2e:terminal": "node e2e/terminal.mjs",
+    "e2e:approvals": "node e2e/approvals.mjs",
+    "e2e:queue": "node e2e/queue.mjs",
+    "e2e:instance": "node e2e/instance.mjs",
+    "e2e:capture": "node e2e/capture.mjs",
+    "e2e:compare": "node e2e/compare.mjs"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.10.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-import-x": "^4.20.4",
+    "globals": "^17.15.1",
+    "playwright-core": "1.66.0",
+    "prettier": "^3.7.4",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

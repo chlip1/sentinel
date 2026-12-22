@@ -1,0 +1,132 @@
+{
+  "acks": ["Let me check.", "Looking now.", "One moment.", "On it.", "Taking a look."],
+  "toolsQuestion": "Show me the tools",
+  "toolsTrigger": "tools",
+  "historyStamp": "You · 1 Jan, 00:00",
+  "agentTaskStamp": "· status · date",
+  "heard": "Senti, what do I have to do today?",
+  "reply": ["A test reply: ", "you have **3 tasks** today. ", "The details are on the screen.\n\n- first\n- second"],
+  "worker": {
+    "step": "Reading the README and planning the changes.",
+    "command": "Running the tests",
+    "resultTitle": "Done",
+    "resultText": "Finished:"
+  },
+  "homeLabel": "Home",
+  "notes": {
+    "shopping": "# Shopping list\n\n- milk\n- bread\n",
+    "ideas": "# Ideas for January\n\nA short note with **bold text**.\n"
+  },
+  "todos": {
+    "late": "Call the accountant",
+    "today": "Review the changes in alpha",
+    "tomorrow": "Buy presents",
+    "later": "Plan January",
+    "noDate": "An idea with no date",
+    "done": "Send the invoice"
+  },
+  "reminder": "Team meeting",
+  "transcript": {
+    "question": "What do I have to do today?",
+    "answer": "You have **two** tasks today.\n\n- accountant\n- alpha"
+  },
+  "card": {
+    "title": "The day so far",
+    "stats": [
+      {
+        "label": "Tasks",
+        "value": 5,
+        "note": "one overdue",
+        "tone": "warn"
+      },
+      {
+        "label": "Portfolio",
+        "value": "214,600 PLN",
+        "tone": "up"
+      },
+      {
+        "label": "Funnel",
+        "value": "6 replies",
+        "tone": "down"
+      }
+    ],
+    "markdown": "## Plan\n\n| what | when |\n|---|---|\n| accountant | today |\n| presents | tomorrow |"
+  },
+  "savedDoneStatus": "done",
+  "tasks": {
+    "prices": {
+      "title": "Competitor prices",
+      "prompt": "Research the prices",
+      "result": "## Result\n\nAverage price: **99 PLN**.",
+      "log": ["reads README.md", "searches the web: prices", "writes a note"]
+    },
+    "month": {
+      "title": "Monthly summary",
+      "prompt": "Add it up",
+      "result": "The month is up: +2.1%.",
+      "log": ["reads history.json", "calculates the change"]
+    },
+    "login": {
+      "title": "Login fix",
+      "prompt": "[long] Fix the login in alpha"
+    },
+    "trends": {
+      "title": "Market trends",
+      "prompt": "[long] Research the trends"
+    }
+  },
+  "funnel": {
+    "stages": {
+      "new": 16,
+      "contacted": 18,
+      "replied": 2,
+      "no": 3,
+      "client": 1
+    },
+    "hot": [
+      {
+        "name": "Rose Florist",
+        "last": "2026-12-18 replied: they want a demo next week"
+      },
+      {
+        "name": "Studio Forma",
+        "last": "2026-12-17 asked about the price"
+      }
+    ],
+    "tool": "A test funnel."
+  },
+  "habits": {
+    "meditation": {
+      "name": "Meditation",
+      "days": "daily"
+    },
+    "reading": {
+      "name": "Read 20 min",
+      "days": "Mon–Fri"
+    },
+    "swimming": {
+      "name": "Swimming",
+      "days": "Sat"
+    }
+  },
+  "player": {
+    "track": "Test track",
+    "artist": "The Testers"
+  },
+  "portfolio": {
+    "stocks": "Stocks",
+    "world": "World ETF",
+    "deposit": "Deposit",
+    "levels": ["first level", "second level"],
+    "persona": "Get the portfolio with the portfolio tool.",
+    "step": "checks the portfolio",
+    "tool": "A test portfolio."
+  },
+  "review": {
+    "quality": "Adds a cache with a clear interface; one name could be clearer.",
+    "security": "No security risks in this change.",
+    "note": "Fits the code around it.",
+    "finding": "A vague name",
+    "strength": "Small, focused change with tests."
+  }
+}
