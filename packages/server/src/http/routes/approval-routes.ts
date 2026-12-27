@@ -47,7 +47,7 @@ export function approvalRoutes(approvals: Approvals): Route[] {
       const caller = approvals.access(req.headers);
       if ('denied' in caller) {
         approvals.refused(req, caller.denied);
-        return send(403, 'forbidden');
+        return send(403, caller.appOnly ? serverText.terminal.errors.onlyInApp : 'forbidden');
       }
       send(200, (await handle(caller, await body<Body>())) ?? {});
     },

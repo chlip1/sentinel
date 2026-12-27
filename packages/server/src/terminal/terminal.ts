@@ -66,6 +66,8 @@ export interface TerminalOptions {
   notify(event: 'enrolled' | 'removed' | 'opened', caller: TerminalCaller, passkey?: StoredPasskey): void;
   startShell?: StartShell;
   access?: TerminalAccess;
+  /** `access` lets in only the desktop app. */
+  appOnly?: boolean;
 }
 
 const info = ({ id, rpId, added, synced }: StoredPasskey): PasskeyInfo => ({ id, rpId, added, synced });
@@ -126,6 +128,7 @@ export class Terminal {
       passkeys: onThisMac ? list.map(info) : [],
       localUrl: this.localUrl,
       remoteUrls: this.o.config.allowedOrigins.filter(url => /^https:\/\/[^/]+\.ts\.net(:\d+)?\/?$/i.test(url)),
+      appOnly: this.o.appOnly === true,
       idleMinutes: this.times.idle / 60_000,
     };
   }

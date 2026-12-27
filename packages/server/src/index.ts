@@ -15,6 +15,7 @@ const app = await createApp(
     privateDir: PRIVATE,
     webDir: join(ROOT, 'dist', 'web'),
     mcpEntry: join(ROOT, 'dist', 'mcp', 'index.js'),
+    chromeGuard: join(ROOT, 'dist', 'server', 'chrome-guard.js'),
   },
   httpDeliver(PUSH_RELAY)
 );

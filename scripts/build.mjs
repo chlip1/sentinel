@@ -99,7 +99,11 @@ async function bundle(out) {
   };
   await build({
     ...node,
-    entryPoints: { index: 'packages/server/src/index.ts', sdk: 'packages/server/src/sdk.ts' },
+    entryPoints: {
+      index: 'packages/server/src/index.ts',
+      sdk: 'packages/server/src/sdk.ts',
+      'chrome-guard': 'packages/server/src/brain/chrome-guard.ts',
+    },
     outdir: join(out, 'server'),
     absWorkingDir: ROOT,
   });

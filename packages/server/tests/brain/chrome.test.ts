@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Brain } from '../../src/brain/brain';
+import { chromeLimits } from '../../src/brain/chrome';
 import type { SentinelConfig } from '../../src/config';
 import { memoryStore } from '../helpers';
 
@@ -24,10 +25,10 @@ vi.mock('node:child_process', async original => {
 const home = mkdtempSync(join(tmpdir(), 'sentinel-chrome-'));
 const model = { model: 'sonnet', effort: 'low' };
 
-/** The command line the brain is started with. */
-function argsWith(patch: Record<string, unknown>): string[] {
-  const config = {
+const configWith = (patch: Record<string, unknown>) =>
+  ({
     port: 7770,
+    speechPort: 7771,
     home,
     homeLabel: 'home',
     user: { name: 'Ann', genitive: 'Ann' },
@@ -36,8 +37,14 @@ function argsWith(patch: Record<string, unknown>): string[] {
     brain: { fast: model, deep: model },
     allowedOrigins: [],
     ...patch,
-  } as unknown as SentinelConfig;
-  const brain = new Brain({ config, store: memoryStore(), root: home, dataDir: home, mcpEntry: 'mcp.js' });
+  }) as unknown as SentinelConfig;
+
+/** The command line the brain is started with. */
+function argsWith(patch: Record<string, unknown>): string[] {
+  const brain = new Brain({
+    ...{ config: configWith(patch), store: memoryStore(), root: home, dataDir: home },
+    ...{ mcpEntry: 'mcp.js', chromeGuard: '/it is/guard.js' },
+  });
   brain.start();
   brain.kill();
   return launches.at(-1)!;
@@ -45,6 +52,7 @@ function argsWith(patch: Record<string, unknown>): string[] {
 
 afterEach(() => {
   launches.length = 0;
+  vi.restoreAllMocks();
 });
 
 describe('Claude in Chrome', () => {
@@ -66,16 +74,35 @@ describe('Claude in Chrome', () => {
     expect(args).toContain('Bash(npm run publish:*)');
   });
 
-  it("may not open Sentinel's own window", () => {
-    const args = argsWith({
-      port: 7890,
-      chrome: { enabled: true },
-      allowedOrigins: ['https://mac.example.ts.net', 'not an address'],
-    });
+  it('puts the check in front of every browser tool, refusing when it cannot start', () => {
+    const args = argsWith({ port: 7890, chrome: { enabled: true } });
+    const settings = JSON.parse(args[args.indexOf('--settings') + 1]!);
+    expect(settings.disableAllHooks).toBe(false);
+    const [{ matcher, hooks }] = settings.hooks.PreToolUse;
+    for (const tool of ['navigate', 'computer', 'browser_batch', 'made_later'])
+      expect(`mcp__claude-in-chrome__${tool}`).toMatch(new RegExp(`^${matcher}$`));
+    expect(hooks).toHaveLength(1);
+    expect(hooks[0].command).toMatch(/^'.+' '\/it is\/guard\.js' '[\w-]+' \|\| exit 2$/);
+    const limits = hooks[0].command.match(/'([\w-]+)' \|\|/)[1];
+    expect(JSON.parse(Buffer.from(limits, 'base64url').toString())).toEqual({ ports: [7890, 7771], hosts: [] });
+  });
+
+  it('hides the tools that click, type and run scripts from the brain', () => {
+    const args = argsWith({ chrome: { enabled: true } });
     const rules = args.slice(args.indexOf('--disallowedTools') + 1, args.indexOf('--chrome'));
-    expect(rules.filter(r => r.includes('chrome'))).toEqual([
-      'mcp__claude-in-chrome__navigate(url:*:7890*)',
-      'mcp__claude-in-chrome__navigate(url:*mac.example.ts.net*)',
-    ]);
+    for (const tool of ['javascript_tool', 'form_input', 'file_upload', 'computer(action:left_click)'])
+      expect(rules).toContain(`mcp__claude-in-chrome__${tool}`);
+  });
+});
+
+describe('the addresses of Sentinel', () => {
+  it('are its ports and the allowed origins, and an unreadable one is reported', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const allowedOrigins = ['https://MAC.example.ts.net', 'http://localhost:5173', 'not an address'];
+    expect(chromeLimits(configWith({ allowedOrigins }))).toEqual({
+      ports: [7770, 7771, 5173],
+      hosts: ['mac.example.ts.net'],
+    });
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('not an address'));
   });
 });

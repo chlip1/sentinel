@@ -82,11 +82,12 @@ have [notifications](phone.md#notifications) on.
 
 ## When something does not work
 
-| Symptom                                          | What to check                                                                                                               |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| No icon                                          | `terminal.enabled`, a restart, and `[terminal]` lines in `bin/sentinel logs`                                                |
-| “… does not belong to root”, “… can be written…” | somebody changed the permissions of the passkey file or a folder above it; Sentinel trusts none of the passkeys until fixed |
-| The phone says the passkey is added on the Mac   | step 4 above was done at `localhost`, or iCloud Keychain has not synced yet                                                 |
-| No Touch ID in the app                           | pack it again ([desktop app](desktop.md#installing-it-on-a-mac)); the packing says when the command line tools are missing  |
-| “Touch ID did not work”                          | after a reset of the Mac or a restore to another one: remove the app's key from the list and turn Touch ID on again         |
-| “The shell did not start”                        | `bin/sentinel logs`; after a change of the Node version run `npm install`                                                   |
+| Symptom                                          | What to check                                                                                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| “… only in the Sentinel desktop app”             | `chrome.enabled` is on: the brain [has a browser](security.md#sentinels-own-window), so browsers and the phone are refused; an app packed earlier has to be packed again |
+| No icon                                          | `terminal.enabled`, a restart, and `[terminal]` lines in `bin/sentinel logs`                                                                                             |
+| “… does not belong to root”, “… can be written…” | somebody changed the permissions of the passkey file or a folder above it; Sentinel trusts none of the passkeys until fixed                                              |
+| The phone says the passkey is added on the Mac   | step 4 above was done at `localhost`, or iCloud Keychain has not synced yet                                                                                              |
+| No Touch ID in the app                           | pack it again ([desktop app](desktop.md#installing-it-on-a-mac)); the packing says when the command line tools are missing                                               |
+| “Touch ID did not work”                          | after a reset of the Mac or a restore to another one: remove the app's key from the list and turn Touch ID on again                                                      |
+| “The shell did not start”                        | `bin/sentinel logs`; after a change of the Node version run `npm install`                                                                                                |

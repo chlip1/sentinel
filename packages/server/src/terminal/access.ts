@@ -16,7 +16,19 @@ export interface TerminalCaller {
   agent: string;
 }
 
-export type TerminalAccess = (headers: Headers) => TerminalCaller | { denied: string };
+export interface TerminalRefusal {
+  denied: string;
+  /** Refused only for not being the desktop app, which the window may explain. */
+  appOnly?: boolean;
+}
+
+export type TerminalAccess = (headers: Headers) => TerminalCaller | TerminalRefusal;
+
+/** Who may use the terminal and approve: any window of the owner, or only the desktop app. */
+export interface OwnerAccess {
+  access: TerminalAccess;
+  appOnly: boolean;
+}
 
 const single = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined);
 

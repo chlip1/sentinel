@@ -115,7 +115,14 @@ beforeAll(async () => {
   mkdirSync(data);
   app = await createApp(
     config,
-    { root, dataDir: data, privateDir: priv, webDir: web, mcpEntry: join(root, 'mcp.js') },
+    {
+      root,
+      dataDir: data,
+      privateDir: priv,
+      webDir: web,
+      mcpEntry: join(root, 'mcp.js'),
+      chromeGuard: join(root, 'guard.js'),
+    },
     async request => {
       pushed.push(request);
       return 201;

@@ -29,7 +29,7 @@ export async function findWay(): Promise<{ way: Way; url: string }> {
   ]);
   const url = `${status.localUrl}/?preview`;
   if (touchIdWorks && status.touchId && app?.terminal?.approve) return { way: 'touchId', url };
-  if (!status.enrolled) return { way: 'addKey', url };
+  if (!status.enrolled || status.appOnly) return { way: 'addKey', url };
   return { way: app || !status.rpId ? 'browser' : 'passkey', url };
 }
 

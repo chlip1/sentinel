@@ -16,6 +16,11 @@ export interface DesktopTerminal {
   recall(): Promise<TerminalPass | null>;
 }
 
+/** The file in the data folder with the key the app shows the server, new at every start of the server. */
+export const APP_KEY_FILE = 'desktop-app.key';
+/** The header the app puts the key in. The page never sees it. */
+export const APP_KEY_HEADER = 'x-sentinel-app-key';
+
 /** What the desktop app adds to the window as `window.sentinelDesktop`. In a browser it is missing. */
 export interface DesktopBridge {
   /** The global shortcut or the tray asked to start talking, or to stop and send. */

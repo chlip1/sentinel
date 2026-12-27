@@ -29,7 +29,14 @@ createServer((req, res) => {
   res.end(JSON.stringify({ prompt, passkeys }));
 }).listen(config.port + 2, '127.0.0.1');
 
-const paths = { root: ROOT, dataDir: DATA, privateDir: null, webDir: join(ROOT, 'dist', 'web'), mcpEntry: 'mcp.js' };
+const paths = {
+  root: ROOT,
+  dataDir: DATA,
+  privateDir: null,
+  webDir: join(ROOT, 'dist', 'web'),
+  mcpEntry: 'mcp.js',
+  chromeGuard: 'guard.js',
+};
 const app = await createApp(config, paths, async () => 201, host);
 process.on('SIGTERM', () => {
   app.shutdown();

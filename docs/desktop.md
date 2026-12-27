@@ -70,6 +70,8 @@ keyboard hook and the macOS Accessibility permission, which lets an app read eve
 - Only the address of your own server may use the microphone and copy to the clipboard. The camera, notifications and
   everything else are refused, also to that address.
 - The window cannot leave that address; web links open in the browser.
+- The app shows the server a key from `data/` with its requests to the terminal and approvals. While the brain
+  [has a browser](security.md#sentinels-own-window), the server lets nobody else in there.
 - The packed app has the switches that turn Electron into plain Node off. It is signed ad hoc, for your own computer:
   macOS asks for the microphone again after each packing, and another Mac would refuse to open it.
 

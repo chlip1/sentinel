@@ -1,6 +1,7 @@
 import { app, shell } from 'electron';
 import type { Session } from 'electron';
 
+import { needsAppKey, readAppKey, withAppKey } from './app-key';
 import { isAllowed, isOwnOrigin, isWebLink } from './security';
 
 export interface HardenOptions {
@@ -41,4 +42,18 @@ export function harden(session: Session, o: HardenOptions): void {
       return { action: 'deny' };
     });
   });
+}
+
+/**
+ * Proves to the server that the window is the app: the key goes into the requests here, where the page cannot read it. It
+ * is read each time, because every start of the server makes another one.
+ */
+export function showAppKey(session: Session, o: { origin: () => string | null; dataDir: () => string | null }): void {
+  session.webRequest.onBeforeSendHeaders((details, callback) =>
+    callback(
+      needsAppKey(details.url, o.origin())
+        ? { requestHeaders: withAppKey(details.requestHeaders, readAppKey(o.dataDir())) }
+        : {}
+    )
+  );
 }

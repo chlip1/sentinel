@@ -7,13 +7,13 @@ import { desktopText, isLanguage, language, setLanguage } from '@shared/locales'
 import type { LanguageCode, TerminalPass } from '@shared/protocol';
 
 import { CHANNEL } from './channels';
-import { harden } from './harden';
+import { harden, showAppKey } from './harden';
 import { setAppMenu } from './menu';
 import { platform } from './platform';
 import { isOwnOrigin } from './security';
 import { sentinelLanguage } from './server/language';
 import { findSentinel } from './server/locate';
-import { ensureServer } from './server/server';
+import { ensureServer, readSetup } from './server/server';
 import { loadSettings, saveSettings } from './settings';
 import { registerShortcut } from './shortcut';
 import { statusPage } from './status-page';
@@ -28,6 +28,7 @@ const FAKE_MICROPHONE = 'use-fake-device-for-media-stream';
 
 let quitting = false;
 let origin: string | null = null;
+let dataDir: string | null = null;
 let window: BrowserWindow;
 
 async function start(): Promise<void> {
@@ -68,7 +69,9 @@ async function start(): Promise<void> {
       followLanguage(await sentinelLanguage(root));
       await status(desktopText.status.connecting);
       if (!root) throw new Error(desktopText.status.noRoot);
-      origin = await ensureServer(root, platform, () => void status(desktopText.status.starting));
+      const found = await ensureServer(root, platform, () => void status(desktopText.status.starting));
+      dataDir = (await readSetup(root))?.data ?? null;
+      origin = found;
       await window.loadURL(`${origin}/`);
       change({ online: true });
     } catch (e) {
@@ -102,6 +105,7 @@ async function start(): Promise<void> {
     askForMicrophone: () =>
       app.commandLine.hasSwitch(FAKE_MICROPHONE) ? Promise.resolve(true) : platform.askForMicrophone(),
   });
+  showAppKey(session.defaultSession, { origin: () => origin, dataDir: () => dataDir });
   setAppMenu();
   window = createWindow(APP_DIR, () => quitting);
   window.webContents.on('render-process-gone', () => void connect());

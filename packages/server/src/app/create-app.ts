@@ -5,6 +5,7 @@ import { language, serverText, setLanguage } from '@shared/locales';
 
 import { Alerts } from '../alerts/alerts';
 import { Brain } from '../brain/brain';
+import { chromeEnabled, chromeLimits } from '../brain/chrome';
 import { MorningBriefing } from '../briefing/briefing';
 import type { BriefingSource } from '../briefing/briefing';
 import { agentSection, pullRequestSection, reminderSection, todoSection } from '../briefing/core-sections';
@@ -26,6 +27,7 @@ import { readWebBuild, staticMounts } from '../http/static-files';
 import { Hub } from '../hub/hub';
 import { UsageLimitsWatch } from '../limits/usage-limits';
 import { readUsageReport } from '../limits/usage-report';
+import { BrowserLog } from '../activity/browser-log';
 import { registerDescriptions } from '../activity/describe-tool';
 import { createApprovals } from '../approvals/create-approvals';
 import { createPullRequests } from '../pull-requests/create-pull-requests';
@@ -40,6 +42,7 @@ import type { Deliver } from '../push/deliver';
 import { alertNotice, reminderNotice } from '../push/notices';
 import { PushService } from '../push/push-service';
 import { Reminders } from '../reminders/reminders';
+import { newAppKey, onlyFromApp } from '../security/app-key';
 import { createGuard } from '../security/guard';
 import { Audience } from '../speech/audience';
 import { Speaker } from '../speech/speaker';
@@ -68,6 +71,8 @@ export interface AppPaths {
   webDir: string;
   /** Built MCP server the brain starts. */
   mcpEntry: string;
+  /** Built check of the brain's browser tools, run by Claude Code before each of them. */
+  chromeGuard: string;
 }
 
 export interface App {
@@ -123,6 +128,7 @@ export async function createApp(
     root: paths.root,
     dataDir: paths.dataDir,
     mcpEntry: paths.mcpEntry,
+    chromeGuard: paths.chromeGuard,
     recovery: recovery(() => serverText.health.brain),
   });
   const limits = new UsageLimitsWatch({
@@ -141,7 +147,10 @@ export async function createApp(
   });
   const transcript = new Transcript(store);
   const attachments = new Attachments(join(paths.dataDir, 'uploads'));
-  const conversation = new Conversation({ settings, hub, brain, speaker, audience, transcript, attachments });
+  const conversation = new Conversation({
+    ...{ settings, hub, brain, speaker, audience, transcript, attachments },
+    browser: new BrowserLog(chromeLimits(config)),
+  });
   const push = new PushService({
     store,
     contact: config.push.contact,
@@ -278,10 +287,13 @@ export async function createApp(
     recovery: recovery(() => serverText.health.speech),
   });
 
-  const terminal = createTerminal(services, paths.dataDir, terminalHost, platform.notify);
+  const windows = createTerminalAccess(services.guard);
+  const appOnly = chromeEnabled(config);
+  const access = appOnly ? onlyFromApp(windows, newAppKey(paths.dataDir)) : windows;
+  const terminal = createTerminal(services, paths.dataDir, terminalHost, platform.notify, { access, appOnly });
   services.hasTerminal = !!terminal;
   let pullRequests: PullRequests | null = null;
-  const approvals = createApprovals(services, paths.dataDir, terminal && terminalHost, platform.notify, a => {
+  const approvals = createApprovals(services, paths.dataDir, terminal && terminalHost, platform.notify, access, a => {
     if (!a.action.startsWith('pull-request-')) return;
     pullRequests?.approvalEnded(a);
     void pullRequests?.refresh();
@@ -300,9 +312,7 @@ export async function createApp(
       ...pushRoutes(services),
       ...(terminal ? terminalRoutes(terminal) : []),
       ...(approvals ? [...approvalRequestRoutes(approvals), ...approvalRoutes(approvals)] : []),
-      ...(pullRequests
-        ? pullRequestRoutes(pullRequests, approvals?.access ?? createTerminalAccess(services.guard))
-        : []),
+      ...(pullRequests ? pullRequestRoutes(pullRequests, windows) : []),
     ],
     staticMounts(paths.root, paths.webDir)
   );

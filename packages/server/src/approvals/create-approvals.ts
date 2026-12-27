@@ -3,6 +3,7 @@ import type { Approval } from '@shared/protocol';
 
 import type { Services } from '../app/services';
 import { approvalNotice } from '../push/notices';
+import type { TerminalAccess } from '../terminal/access';
 import type { TerminalHost } from '../terminal/host';
 import { Approvals } from './approvals';
 
@@ -36,6 +37,7 @@ export function createApprovals(
   dataDir: string,
   host: TerminalHost | null,
   notifyMac: NotifyMac,
+  access: TerminalAccess,
   ended: (approval: Approval) => void = () => {}
 ): Approvals | null {
   const forPullRequests = s.config.pullRequests.enabled !== false;
@@ -48,6 +50,7 @@ export function createApprovals(
   const approvals = new Approvals({
     config: s.config.approvals,
     guard: s.guard,
+    access,
     host,
     store: s.store,
     dataDir,

@@ -54,7 +54,14 @@ async function start(terminal: object): Promise<{ app: App; port: number; data: 
       pullRequests: { enabled: false },
     })
   );
-  const paths = { root, dataDir: join(root, 'data'), privateDir: null, webDir: join(root, 'web'), mcpEntry: 'mcp.js' };
+  const paths = {
+    root,
+    dataDir: join(root, 'data'),
+    privateDir: null,
+    webDir: join(root, 'web'),
+    mcpEntry: 'mcp.js',
+    chromeGuard: 'guard.js',
+  };
   const started = await createApp(loadConfig(root, null), paths, async () => 201, host);
   await started.listen();
   return { app: started, port: free, data: paths.dataDir };

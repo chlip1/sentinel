@@ -15,7 +15,7 @@ import { platform } from '../platform';
 import type { JsonStore } from '../store/json-store';
 import { onLines, tail } from '../util/json-lines';
 import { forEveryShell } from '../workers/rules';
-import { chromeDisallowed, chromeEnabled } from './chrome';
+import { chromeArgs, chromeEnabled } from './chrome';
 import { buildPersona } from './persona';
 import type { StreamMessage } from './stream-json';
 
@@ -49,6 +49,8 @@ export interface BrainOptions {
   dataDir: string;
   /** The MCP server the session gets its Sentinel tools from. */
   mcpEntry: string;
+  /** The check every browser tool goes through first; see `chromeArgs`. */
+  chromeGuard: string;
   /** Brings a crashed process back; without one the crashes are only logged, with growing pauses as well. */
   recovery?: Recovery;
 }
@@ -111,7 +113,7 @@ export class Brain extends EventEmitter<BrainEvents> {
   private args(): string[] {
     const { config } = this.o;
     const m = this.model();
-    const chrome = chromeEnabled(config);
+    const chrome = chromeEnabled(config) ? chromeArgs(config, this.o.chromeGuard) : null;
     const extra = Object.values(config.projects)
       .map(p => p.path)
       .filter(p => p !== config.home);
@@ -128,8 +130,8 @@ export class Brain extends EventEmitter<BrainEvents> {
       ...['--mcp-config', this.mcpConfig()],
       '--strict-mcp-config',
       ...['--allowedTools', 'mcp__sentinel'],
-      ...['--disallowedTools', ...forEveryShell(DISALLOWED), ...(chrome ? chromeDisallowed(config) : [])],
-      ...(chrome ? ['--chrome'] : []),
+      ...['--disallowedTools', ...forEveryShell(DISALLOWED), ...(chrome?.disallowed ?? [])],
+      ...(chrome?.flags ?? []),
       ...this.personaArgs(),
       ...['-n', 'sentinel'],
     ];

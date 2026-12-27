@@ -236,6 +236,8 @@ export const webText: typeof Shape = {
       text: 'Your finger or the password of the Mac unlocks it, once a day.',
       button: 'Unlock with Touch ID',
       browser: 'Unlock in the browser',
+      needed:
+        'While the brain may use the browser, only Touch ID in this app unlocks the terminal, and it does not work here. Pack the app again, or turn chrome.enabled off.',
       enrolTitle: 'Turn on Touch ID for the terminal',
       enrolText:
         'The key is made in the Secure Enclave of this Mac. You confirm it with your finger or password, then macOS asks for the administrator’s password.',

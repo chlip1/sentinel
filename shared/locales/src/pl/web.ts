@@ -256,6 +256,8 @@ export const webText = {
       text: 'Odblokujesz go palcem albo hasłem Maca, raz na dzień.',
       button: 'Odblokuj Touch ID',
       browser: 'Odblokuj w przeglądarce',
+      needed:
+        'Gdy mózg może używać przeglądarki, terminal odblokuje tylko Touch ID w tej aplikacji, a tutaj ono nie działa. Spakuj aplikację od nowa albo wyłącz chrome.enabled.',
       enrolTitle: 'Włącz Touch ID dla terminala',
       enrolText:
         'Klucz powstanie w układzie Secure Enclave tego Maca. Potwierdzisz go palcem albo hasłem, a potem macOS poprosi o hasło administratora.',

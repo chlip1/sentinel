@@ -1,6 +1,7 @@
 import { serverText } from '@shared/locales';
 import type { Settings, Via } from '@shared/protocol';
 
+import type { BrowserLog } from '../activity/browser-log';
 import { describeTool } from '../activity/describe-tool';
 import type { Brain } from '../brain/brain';
 import type { Client } from '../hub/client';
@@ -19,6 +20,8 @@ export interface ConversationDeps {
   audience: Audience;
   transcript: Transcript;
   attachments: Attachments;
+  /** Names what the brain does in the browser, with the site. */
+  browser: BrowserLog;
 }
 
 /**
@@ -55,7 +58,7 @@ export class Conversation {
         hub.broadcast({ type: 'reply', delta: ack });
         speaker.say(ack, true);
       }
-      hub.activity('tool', describeTool(name, input));
+      hub.activity('tool', this.d.browser.describe(name, input) ?? describeTool(name, input));
     });
     brain.on('done', r => {
       speaker.flush();
