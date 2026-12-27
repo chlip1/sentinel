@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/chlip1/sentinel/compare/v1.1.0...v1.2.0) (2026-12-27)
+
+
+### Features
+
+* let the brain use Claude in Chrome when turned on ([95b5f12](https://github.com/chlip1/sentinel/commit/95b5f12faa84a278e18879ca90026bdaf6a61044))
+* make the published stamps easier to read ([46af0d9](https://github.com/chlip1/sentinel/commit/46af0d96a8f124964ae1dd31b2cfdacd75d397d3))
+
+
+### Fixes
+
+* keep the browser of the brain read-only and away from the terminal ([542078e](https://github.com/chlip1/sentinel/commit/542078e927ffa2e83013fb2b5edd731bb2eebae0))
+
 ## [1.1.0](https://github.com/chlip1/sentinel/compare/v1.0.0...v1.1.0) (2026-12-22)
 
 
