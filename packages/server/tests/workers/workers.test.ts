@@ -257,6 +257,7 @@ describe('a restart of the server', () => {
         .split('\n')
         .filter(line => line.includes('"-p"')).length;
     expect(launches()).toBe(1);
+    expect(readFileSync(log, 'utf8')).not.toContain('chrome');
 
     after.cancel(long.id);
     await until(() => statusOf(after, next.id) === 'done', 'the next task runs once the agent has stopped', 10_000);

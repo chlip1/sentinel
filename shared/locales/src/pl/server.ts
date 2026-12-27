@@ -18,6 +18,8 @@ export const serverText = {
     webSearch: (query: string) => `szuka w sieci: ${query}`,
     webFetch: (host: string) => `czyta stronę ${host}`,
     webFetchUnknown: 'czyta stronę',
+    browser: (tool: string) => `w przeglądarce: ${tool}`,
+    browserOpen: (host: string) => `otwiera w przeglądarce ${host}`,
     delegate: (task: string) => `deleguje: ${task}`,
     plan: 'planuje kroki',
     hudShow: (title: string) => `pokazuje na ekranie: ${title}`,

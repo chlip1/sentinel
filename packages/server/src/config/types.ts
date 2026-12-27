@@ -30,6 +30,12 @@ export interface ModelChoice {
   effort: string;
 }
 
+/** Claude in Chrome for the brain, never for the agents. */
+export interface ChromeConfig {
+  /** Off by default; see docs/security.md before turning it on. */
+  enabled: boolean;
+}
+
 export interface LanguageRules {
   /** Recognition fixes: `[regex, replacement]`. */
   fixes: [string, string][];
@@ -171,6 +177,7 @@ export interface SentinelConfig {
   projects: Record<string, ProjectConfig>;
   agents: Record<string, AgentConfig>;
   brain: Record<BrainMode, ModelChoice>;
+  chrome: ChromeConfig;
   worker: ModelChoice;
   /** Agents at once, 1–10, until a window sets its own number. */
   maxParallel: number;

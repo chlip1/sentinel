@@ -33,6 +33,8 @@ const coreLabels = (text: typeof serverText.tools): Record<string, ToolLabel> =>
   approval_status: text.approvalStatus,
 });
 
+const CHROME = 'mcp__claude-in-chrome__';
+
 const moduleLabels: Record<string, ToolLabel> = {};
 
 /** Labels for module tools: `{ name: "text" | (input, short) => "text" }`. */
@@ -42,9 +44,20 @@ export function registerDescriptions(map: Record<string, ToolLabel> = {}): void 
 
 const base = (f: string) => f.split(/[\\/]/).slice(-2).join('/');
 
+function describeChrome(tool: string, input: ToolInput, text: typeof serverText.tools): string {
+  const url = str(input.url);
+  if (tool !== 'navigate' || !url.includes('.')) return text.browser(tool);
+  try {
+    return text.browserOpen(new URL(/^[a-z]+:\/\//i.test(url) ? url : `https://${url}`).host);
+  } catch {
+    return text.browser(tool);
+  }
+}
+
 /** What a tool call looks like in the work log, e.g. "reads server/index.ts", in the user's language. */
 export function describeTool(name: string, input: ToolInput = {}): string {
   const text = serverText.tools;
+  if (name.startsWith(CHROME)) return describeChrome(name.slice(CHROME.length), input, text);
   const file = str(input.file_path || input.path || input.notebook_path);
   switch (name) {
     case 'Read':
