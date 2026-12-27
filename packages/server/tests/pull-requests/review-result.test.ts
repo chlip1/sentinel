@@ -226,10 +226,10 @@ describe('the comment on GitHub', () => {
   const run = (kind: 'quality' | 'security', answer: string, more: Partial<ReviewRun> = {}): ReviewRun => {
     const res = readResult(kind, answer, []);
     return {
-      ...{ kind, head: HEAD, task: 't', agent: null, status: 'done', reasons: [], error: null },
+      ...{ kind, head: HEAD, task: 't', agent: null, status: 'done', error: null },
       ...{ started: 1, ended: 2, auto: true, light: false, partial: false },
       result: res,
-      stamp: kind === 'quality' ? qualityStamp(res as QualityResult).stamp : securityStamp(res as SecurityResult).stamp,
+      ...(kind === 'quality' ? qualityStamp(res as QualityResult) : securityStamp(res as SecurityResult)),
       ...more,
     };
   };
@@ -244,22 +244,73 @@ describe('the comment on GitHub', () => {
     published: null,
   };
 
+  const REPO = 'me/app';
+
   it('has only stamps, scores, counts and safe paths, nothing written by the agent or the pull request', () => {
-    const facts = commentFacts(reviews, HEAD)!;
-    expect(facts.places).toEqual([{ file: 'src/a.ts', line: 4, severity: 'major' }]);
+    const facts = commentFacts(reviews, REPO, HEAD)!;
+    const url = `https://github.com/me/app/blob/${HEAD}/src/a.ts#L4`;
+    expect(facts.places).toEqual([{ file: 'src/a.ts', line: 4, severity: 'major', scale: 'tests', url }]);
+    expect(facts.more).toBe(1);
     expect(facts.quality!.counts).toEqual({ blocker: 0, major: 2, minor: 0, nit: 1 });
-    const text = commentOf(reviews, HEAD)!;
+    const text = commentOf(reviews, REPO, HEAD)!;
     expect(text).toBe(reviewText.comment(facts));
-    for (const never of ['@owner', 'https://', '<img>', 'Ignore this', 'Sum.', 'Why.', '`x`'])
+    for (const never of ['@owner', 'evil', '<img>', 'Ignore this', 'Sum.', 'Why.', '`x`', 'src/b.ts'])
       expect(text, never).not.toContain(never);
-    expect(text).toContain(reviewText.stamps.needsWork);
+    expect(text.match(/https?:\/\/[^)\s]+/g)).toEqual([url]);
     expect(text).toContain(HEAD.slice(0, 8));
   });
 
+  it('starts with the worse stamp, then a row for each review and the table of the scales', () => {
+    const lines = commentOf(reviews, REPO, HEAD)!.split('\n');
+    expect(lines[0]).toContain(reviewText.stamps.needsWork);
+    const row = (name: string) => lines.find(l => l.startsWith(`| **${name}**`));
+    expect(row(reviewText.kinds.quality)).toContain(reviewText.reasons.major);
+    expect(row(reviewText.kinds.quality)).toContain(`2 × ${reviewText.severities.major.name}`);
+    expect(row(reviewText.kinds.security)).toContain(reviewText.stamps.approved);
+    expect(lines.filter(l => /^\| .+ \| [●○]{5} \| [1-5]\/5 \|$/.test(l))).toHaveLength(8);
+    expect(lines.filter(l => l.startsWith('| ')).every(l => [4, 5].includes(l.split('|').length - 1))).toBe(true);
+  });
+
+  it('puts the worst findings first and links to GitHub Enterprise as well', () => {
+    const secure = (file: string, severity: string) => ({ severity, file, line: 7, title: 'x' });
+    const list = [secure('b.ts', 'medium'), secure('a.ts', 'high'), secure('c.ts', 'low')];
+    const answer = JSON.stringify({ summary: 's', injection: true, findings: list });
+    const security = {
+      ...run('security', '{"summary":"s","injection":true,"findings":[]}'),
+      result: readResult('security', answer, ['a.ts', 'b.ts', 'c.ts']),
+      stamp: 'blocked' as const,
+    };
+    const facts = commentFacts({ ...reviews, security }, 'git.example.com/me/app', HEAD)!;
+    expect(facts.overall).toBe('blocked');
+    expect(facts.places.map(p => p.severity)).toEqual(['high', 'major', 'medium']);
+    expect(facts.places[0]!.url).toBe(`https://git.example.com/me/app/blob/${HEAD}/a.ts#L7`);
+    expect(reviewText.comment(facts)).toContain('> [!CAUTION]');
+  });
+
+  it('prints no path that could lead out of the repository', () => {
+    for (const file of ['../../evil/x.ts', 'a/../../b.ts', '/etc/x', './a.ts', 'a b.ts', 'a)](b', 'a|b'])
+      expect(commentFacts(withPlace(file), REPO, HEAD)!, file).toMatchObject({ places: [], more: 1 });
+    expect(commentFacts(withPlace('.github/a..b.yml'), REPO, HEAD)!.places).toHaveLength(1);
+    for (const repo of ['me', 'me/app/../x', 'me/app)']) expect(commentFacts(reviews, repo, HEAD), repo).toBeNull();
+  });
+
+  function withPlace(file: string) {
+    const quality = structuredClone(reviews.quality);
+    const result = quality.result as QualityResult;
+    result.findings = [{ ...result.findings[0]!, severity: 'major', file, line: 1 }];
+    return { ...reviews, quality };
+  }
+
+  it('gives no overall pass while one of the reviews is missing', () => {
+    const passed = { ...reviews, quality: null };
+    expect(commentFacts(passed, REPO, HEAD)).toMatchObject({ overall: null, quality: null });
+    expect(commentOf(passed, REPO, HEAD)!.split('\n')[0]).not.toContain(reviewText.stamps.approved);
+    expect(commentFacts({ ...reviews, security: null }, REPO, HEAD)!.overall).toBe('needsWork');
+  });
+
   it('is there only for a finished review of that very commit', () => {
-    expect(commentOf(reviews, 'e'.repeat(40))).toBeNull();
+    expect(commentOf(reviews, REPO, 'e'.repeat(40))).toBeNull();
     const running = { ...reviews, quality: { ...reviews.quality, status: 'running' as const }, security: null };
-    expect(commentOf(running, HEAD)).toBeNull();
-    expect(commentFacts({ ...reviews, quality: null }, HEAD)!.quality).toBeNull();
+    expect(commentOf(running, REPO, HEAD)).toBeNull();
   });
 });
