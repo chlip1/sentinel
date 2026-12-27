@@ -11,7 +11,8 @@ outside this repo, in `../sentinel-private`. How the code is laid out: [docs/arc
 - **What the user sees or hears lives in the locale files**, never inline, and always in both languages:
   `shared/locales/src/{pl,en}` (window, server, prompts, tool descriptions, language rules),
   `speech/sentinel_speech/locales/{pl,en}.py`, `scripts/locales/{pl,en}.sh`. The server can change its language while
-  running, so it does not keep texts in module constants.
+  running, so it does not keep texts in module constants. Only the review comment published on GitHub is in
+  English alone, whatever the language: `shared/locales/src/en/review-comment.ts`.
   `index.html` and the stylesheets use `{{section.key}}` from `pageText`, filled in by the build. Tests that need
   Polish samples go to `tests/pl/`. `shared/locales/tests/source-language.test.ts` fails on Polish anywhere else.
 - TypeScript in strict mode everywhere. Shared shapes go to `shared/protocol`, not into one package.

@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { reviewText } from '@shared/locales';
-import { QUALITY_SCALES, REVIEW_STAMPS } from '@shared/protocol';
-import type { QualityResult, ReviewRun, SecurityResult } from '@shared/protocol';
+import { DEFAULT_LANGUAGE, LOCALES, reviewComment, setLanguage } from '@shared/locales';
+import { QUALITY_SCALES, REVIEW_KINDS, REVIEW_STAMPS } from '@shared/protocol';
+import type { QualityResult, ReviewRun, ReviewStamp, SecurityResult } from '@shared/protocol';
 
 import { changedLines, diffFiles, isDependencyUpdate } from '../../src/pull-requests/changes';
 import { commentFacts, commentOf } from '../../src/pull-requests/review-comment';
@@ -18,6 +19,8 @@ import {
   securityStamp,
 } from '../../src/pull-requests/review-result';
 
+const STAMPS_URL = 'https://raw.githubusercontent.com/chlip1/sentinel/main/assets/stamps/';
+const STAMPS_DIR = fileURLToPath(new URL('../../../../assets/stamps', import.meta.url));
 const FILES = ['src/a.ts', 'src/b.ts'];
 
 const ratings = (scores: Partial<Record<string, number | null>> = {}) =>
@@ -222,6 +225,7 @@ describe('the change', () => {
 });
 
 describe('the comment on GitHub', () => {
+  const english = LOCALES.en.reviewText;
   const HEAD = 'f'.repeat(40);
   const run = (kind: 'quality' | 'security', answer: string, more: Partial<ReviewRun> = {}): ReviewRun => {
     const res = readResult(kind, answer, []);
@@ -253,20 +257,64 @@ describe('the comment on GitHub', () => {
     expect(facts.more).toBe(1);
     expect(facts.quality!.counts).toEqual({ blocker: 0, major: 2, minor: 0, nit: 1 });
     const text = commentOf(reviews, REPO, HEAD)!;
-    expect(text).toBe(reviewText.comment(facts));
+    expect(text).toBe(reviewComment(facts));
     for (const never of ['@owner', 'evil', '<img>', 'Ignore this', 'Sum.', 'Why.', '`x`', 'src/b.ts'])
       expect(text, never).not.toContain(never);
-    expect(text.match(/https?:\/\/[^)\s]+/g)).toEqual([url]);
+    expect(text.match(/https?:\/\/[^)\s"]+/g)).toEqual([
+      `${STAMPS_URL}quality-needs-work.png`,
+      `${STAMPS_URL}security-approved.png`,
+      url,
+    ]);
     expect(text).toContain(HEAD.slice(0, 8));
+  });
+
+  it('is in English and the same in every language of Sentinel', () => {
+    const texts = (['pl', 'en'] as const).map(code => {
+      setLanguage(code);
+      return commentOf(reviews, REPO, HEAD)!;
+    });
+    setLanguage(DEFAULT_LANGUAGE);
+    expect(texts[0]).toBe(texts[1]);
+    expect(texts[0]).toContain('## Sentinel review: Needs work');
+  });
+
+  it('shows a picture with a text for each finished review, one that is in the repository', () => {
+    const images = (stamp: ReviewStamp, only?: 'quality' | 'security') => {
+      const { quality, security } = reviews;
+      const text = commentOf(
+        {
+          quality: only === 'security' ? null : { ...quality, stamp },
+          security: only === 'quality' ? null : { ...security, stamp },
+          published: null,
+        },
+        REPO,
+        HEAD
+      )!;
+      return [...text.matchAll(/<img src="([^"]+)" alt="([^"]+)" width="\d+">/g)].map(([, src, alt]) => ({ src, alt }));
+    };
+    for (const stamp of REVIEW_STAMPS) {
+      const found = images(stamp);
+      expect(found.map(i => i.alt)).toEqual([
+        `Quality: ${english.stamps[stamp]}`,
+        `Security: ${english.stamps[stamp]}`,
+      ]);
+      for (const { src } of found) {
+        expect(src!.startsWith(STAMPS_URL), src).toBe(true);
+        const png = readFileSync(join(STAMPS_DIR, src!.slice(STAMPS_URL.length)));
+        expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 840, 624]);
+      }
+    }
+    expect(images('approved', 'security').map(i => i.alt)).toEqual(['Security: Approved']);
+    expect(images('approved', 'quality').map(i => i.alt)).toEqual(['Quality: Approved']);
   });
 
   it('starts with the worse stamp, then a row for each review and the table of the scales', () => {
     const lines = commentOf(reviews, REPO, HEAD)!.split('\n');
-    expect(lines[0]).toContain(reviewText.stamps.needsWork);
+    expect(lines[0]).toContain(english.stamps.needsWork);
     const row = (name: string) => lines.find(l => l.startsWith(`| **${name}**`));
-    expect(row(reviewText.kinds.quality)).toContain(reviewText.reasons.major);
-    expect(row(reviewText.kinds.quality)).toContain(`2 × ${reviewText.severities.major.name}`);
-    expect(row(reviewText.kinds.security)).toContain(reviewText.stamps.approved);
+    expect(row(english.kinds.quality)).toContain(english.reasons.major);
+    expect(row(english.kinds.quality)).toContain(`2 × ${english.severities.major.name}`);
+    expect(row(english.kinds.security)).toContain(english.stamps.approved);
     expect(lines.filter(l => /^\| .+ \| [●○]{5} \| [1-5]\/5 \|$/.test(l))).toHaveLength(8);
     expect(lines.filter(l => l.startsWith('| ')).every(l => [4, 5].includes(l.split('|').length - 1))).toBe(true);
   });
@@ -284,7 +332,7 @@ describe('the comment on GitHub', () => {
     expect(facts.overall).toBe('blocked');
     expect(facts.places.map(p => p.severity)).toEqual(['high', 'major', 'medium']);
     expect(facts.places[0]!.url).toBe(`https://git.example.com/me/app/blob/${HEAD}/a.ts#L7`);
-    expect(reviewText.comment(facts)).toContain('> [!CAUTION]');
+    expect(reviewComment(facts)).toContain('> [!CAUTION]');
   });
 
   it('prints no path that could lead out of the repository', () => {
@@ -304,7 +352,7 @@ describe('the comment on GitHub', () => {
   it('gives no overall pass while one of the reviews is missing', () => {
     const passed = { ...reviews, quality: null };
     expect(commentFacts(passed, REPO, HEAD)).toMatchObject({ overall: null, quality: null });
-    expect(commentOf(passed, REPO, HEAD)!.split('\n')[0]).not.toContain(reviewText.stamps.approved);
+    expect(commentOf(passed, REPO, HEAD)!.split('\n')[0]).not.toContain(english.stamps.approved);
     expect(commentFacts({ ...reviews, security: null }, REPO, HEAD)!.overall).toBe('needsWork');
   });
 
@@ -312,5 +360,33 @@ describe('the comment on GitHub', () => {
     expect(commentOf(reviews, REPO, 'e'.repeat(40))).toBeNull();
     const running = { ...reviews, quality: { ...reviews.quality, status: 'running' as const }, security: null };
     expect(commentOf(running, REPO, HEAD)).toBeNull();
+  });
+});
+
+describe('the pictures of the stamps', () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5]
+      .map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y) as [number, number];
+    return (light + 0.05) / (dark + 0.05);
+  };
+  const sources = readdirSync(STAMPS_DIR).filter(f => f.endsWith('.svg'));
+
+  it('are one for each review and stamp, and load nothing from elsewhere', () => {
+    expect(sources).toHaveLength(REVIEW_KINDS.length * REVIEW_STAMPS.length);
+    for (const file of sources)
+      expect(readFileSync(join(STAMPS_DIR, file), 'utf8'), file).not.toMatch(/<script|<text|href|url\((?!#)|@import/);
+  });
+
+  it("stand out on GitHub's light and dark background", () => {
+    for (const file of sources) {
+      const ink = /fill="(#[0-9a-f]{6})" stroke="\1"/.exec(readFileSync(join(STAMPS_DIR, file), 'utf8'))![1]!;
+      expect(contrast(ink, '#ffffff'), file).toBeGreaterThan(4);
+      expect(contrast(ink, '#0d1117'), file).toBeGreaterThan(4);
+    }
   });
 });
