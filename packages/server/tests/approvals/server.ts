@@ -93,7 +93,14 @@ export const audit = () =>
     .map(l => JSON.parse(l));
 
 export async function start() {
-  const paths = { root, dataDir: join(root, 'data'), privateDir: null, webDir: join(root, 'web'), mcpEntry: 'mcp.js' };
+  const paths = {
+    root,
+    dataDir: join(root, 'data'),
+    privateDir: null,
+    webDir: join(root, 'web'),
+    mcpEntry: 'mcp.js',
+    chromeGuard: 'guard.js',
+  };
   pushes = 0;
   app = await createApp(
     loadConfig(root, null),

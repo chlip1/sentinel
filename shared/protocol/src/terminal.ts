@@ -23,6 +23,8 @@ export interface TerminalStatus {
   localUrl: string;
   /** The addresses of the phone's window. */
   remoteUrls: string[];
+  /** Only the desktop app may use the terminal and approve, because the brain has a browser. */
+  appOnly: boolean;
   /** For windows outside the Mac; at the Mac's own address the unlock has an end instead. */
   idleMinutes: number;
 }

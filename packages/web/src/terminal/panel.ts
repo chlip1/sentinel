@@ -177,7 +177,7 @@ function openScreen(s: TerminalStatus, until: number, note?: string): Screen {
 
 function touchIdScreen(s: TerminalStatus, note?: string): Screen {
   const { locked, touchId } = text;
-  const browser = s.enrolled ? [{ label: touchId.browser, run: () => onHandoff(s) }] : [];
+  const browser = s.enrolled && !s.appOnly ? [{ label: touchId.browser, run: () => onHandoff(s) }] : [];
   return s.touchId
     ? {
         title: locked.title,
@@ -197,6 +197,7 @@ function lockedScreen(s: TerminalStatus, touchIdWorks: boolean, note?: string): 
   const { locked, browser, localhost, onMac } = text;
   const list = passkeyList(s);
   if (touchIdWorks) return touchIdScreen(s, note);
+  if (window.sentinelDesktop && s.appOnly) return { title: locked.title, note, html: paragraph(text.touchId.needed) };
   if (window.sentinelDesktop) {
     return s.enrolled
       ? {

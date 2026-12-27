@@ -232,6 +232,21 @@ describe('the queue', () => {
   });
 });
 
+describe('the browser of the brain', () => {
+  it('is not given to an agent, also when it is turned on', async () => {
+    const log = join(mkdtempSync(join(root, 'data-')), 'claude-args.log');
+    vi.stubEnv('FAKE_CLAUDE_ARGS', log);
+    const chrome = { ...config, chrome: { enabled: true } } as SentinelConfig;
+    const workers = new Workers(chrome, memoryStore(), { dir: join(root, `out-${dirs++}`) });
+    open.push(workers);
+    const task = start(workers, 'read the page');
+    await until(() => statusOf(workers, task.id) === 'done', 'the task is done');
+    const args = readFileSync(log, 'utf8');
+    expect(args).toContain('read the page');
+    expect(args).not.toMatch(/--chrome|claude-in-chrome|--settings/);
+  });
+});
+
 describe('a restart of the server', () => {
   it('finds a working agent again instead of starting it twice, and keeps the queue', async () => {
     const data = mkdtempSync(join(root, 'data-'));
@@ -257,7 +272,6 @@ describe('a restart of the server', () => {
         .split('\n')
         .filter(line => line.includes('"-p"')).length;
     expect(launches()).toBe(1);
-    expect(readFileSync(log, 'utf8')).not.toContain('chrome');
 
     after.cancel(long.id);
     await until(() => statusOf(after, next.id) === 'done', 'the next task runs once the agent has stopped', 10_000);

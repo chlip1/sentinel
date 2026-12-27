@@ -8,6 +8,7 @@ export type * from './terminal';
 export type * from './approvals';
 export type * from './pull-requests';
 export type * from './review';
+export { APP_KEY_FILE, APP_KEY_HEADER } from './desktop';
 export { TOUCH_ID, touchIdMessage } from './touch-id';
 export type { TouchIdPurpose } from './touch-id';
 export {

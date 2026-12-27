@@ -32,18 +32,19 @@ export async function whoAnswers(origin: string): Promise<Occupant> {
 interface ServerSetup {
   origin: string;
   port: number;
+  data: string;
   log: string;
 }
 
 /** The port and the data folder, from the server's own configuration (`dist/server/sdk.js`). */
-async function readSetup(root: string): Promise<ServerSetup | null> {
+export async function readSetup(root: string): Promise<ServerSetup | null> {
   const sdk = join(root, 'dist', 'server', 'sdk.js');
   if (!existsSync(sdk)) return null;
   const { config, DATA } = (await import(/* @vite-ignore */ `${pathToFileURL(sdk).href}?t=${Date.now()}`)) as {
     config: { port: number };
     DATA: string;
   };
-  return { port: config.port, origin: `http://127.0.0.1:${config.port}`, log: join(DATA, 'sentinel.log') };
+  return { port: config.port, origin: `http://127.0.0.1:${config.port}`, data: DATA, log: join(DATA, 'sentinel.log') };
 }
 
 export type ServerPlatform = Pick<DesktopPlatform, 'serverEnv' | 'prepareBuild'>;

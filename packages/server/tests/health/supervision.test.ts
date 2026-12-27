@@ -84,6 +84,7 @@ describe('the brain', () => {
       root: home,
       dataDir: home,
       mcpEntry: 'mcp.js',
+      chromeGuard: 'guard.js',
       recovery: recovery(),
     });
 

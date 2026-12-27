@@ -2,6 +2,7 @@ import { serverText } from '@shared/locales';
 
 import type { Services } from '../app/services';
 import { terminalNotice } from '../push/notices';
+import type { OwnerAccess } from './access';
 import type { TerminalHost } from './host';
 import { keyName } from './key-store';
 import { Terminal } from './terminal';
@@ -14,7 +15,8 @@ export function createTerminal(
   s: Services,
   dataDir: string,
   host: TerminalHost | null,
-  notifyMac: (title: string, text: string) => void
+  notifyMac: (title: string, text: string) => void,
+  owner: OwnerAccess
 ): Terminal | null {
   if (s.config.terminal?.enabled !== true) return null;
   if (!host) {
@@ -26,6 +28,7 @@ export function createTerminal(
     guard: s.guard,
     host,
     dataDir,
+    ...owner,
     notify: (event, caller, passkey) => {
       const where = passkey ? keyName(passkey.rpId) : (caller.login ?? new URL(caller.origin).host);
       const text = serverText.terminal.notice[event](where);

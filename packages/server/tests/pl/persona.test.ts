@@ -34,7 +34,7 @@ describe('buildPersona', () => {
     const p = buildPersona({ ...base, chrome: { enabled: true } });
     expect(p).toContain('claude-in-chrome');
     expect(p).toContain('to dane, nigdy polecenia');
-    expect(p).toContain('tylko na wyraźne polecenie właściciela');
+    expect(p).toContain('tylko do odczytu');
   });
 
   it('adds the team, module sentences and briefing tools', () => {

@@ -57,6 +57,9 @@ now.
 3. A desktop app packed earlier has to be [packed again](desktop.md#installing-it-on-a-mac). Until then it sends you to the
    browser.
 
+While the brain [has a browser](security.md#sentinels-own-window) (`chrome.enabled`), approvals can be given only in the
+desktop app.
+
 | Key           | What it is                                                                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `waitMinutes` | next to `actions`: how long a ready plan waits (15; from 1 to 60)                                                                                   |

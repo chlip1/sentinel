@@ -2,6 +2,7 @@
 // and the push services (on port + 2), so no notification reaches a real phone.
 //
 //   node e2e/instance.mjs --root <sentinel checkout> --port 7890 [--entry dist/server/index.js] [--work /tmp/sentinel-e2e/new] [--language en]
+//   --config '{"terminal":{"enabled":true}}': added at the top of the configuration
 //   --legacy: the pre-TypeScript server (server/index.mjs), which keeps its data in <root>/data
 //
 // Prints READY when the server answers; Ctrl+C stops everything it started.
@@ -21,6 +22,7 @@ const { values } = parseArgs({
     work: { type: 'string' },
     language: { type: 'string', default: 'pl' },
     legacy: { type: 'boolean', default: false },
+    config: { type: 'string', default: '{}' },
   },
 });
 process.env.SENTINEL_E2E_LANGUAGE = values.language;
@@ -151,6 +153,7 @@ function seed() {
           alpha: { path: join(work, 'repos', 'alpha'), label: 'Alpha' },
           beta: { path: join(work, 'repos', 'beta'), label: 'Beta' },
         },
+        ...JSON.parse(values.config),
       },
       null,
       2

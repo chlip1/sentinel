@@ -1,5 +1,6 @@
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 
+import { serverText } from '@shared/locales';
 import type { TouchIdKey, UnlockStart } from '@shared/protocol';
 
 import type { TerminalCaller } from '../../terminal/access';
@@ -23,7 +24,7 @@ export function terminalRoutes(terminal: Terminal): Route[] {
       const caller = terminal.access(req.headers);
       if ('denied' in caller) {
         terminal.refused(req, caller.denied);
-        return send(403, 'forbidden');
+        return send(403, caller.appOnly ? serverText.terminal.errors.onlyInApp : 'forbidden');
       }
       send(200, (await handle(caller, await body<Body>())) ?? {});
     },

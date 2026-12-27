@@ -56,7 +56,14 @@ const COMMAND_LINE_LIMIT = 32_767;
 
 describe('Claude Code on Windows', () => {
   it('gets a long system prompt of the brain through a file', async () => {
-    const brain = new Brain({ config, store: memoryStore(), root: home, dataDir: home, mcpEntry: 'mcp.js' });
+    const brain = new Brain({
+      config,
+      store: memoryStore(),
+      root: home,
+      dataDir: home,
+      mcpEntry: 'mcp.js',
+      chromeGuard: 'guard.js',
+    });
     cleanups.push(() => brain.kill());
     const done = new Promise(resolve => brain.once('done', resolve));
     brain.send('hello');

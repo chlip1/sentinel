@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import electron from 'electron';
-import { _electron } from 'playwright-core';
+import { _electron, chromium } from 'playwright-core';
 
 import text from './fixtures/locales/pl.json' with { type: 'json' };
 
@@ -80,7 +80,9 @@ const languages = async page => ({
 });
 try {
   assert.equal(await answers(), false, `port ${values.port} is in use`);
-  instance = spawn(process.execPath, [join(ROOT, 'e2e', 'instance.mjs'), '--port', values.port], { stdio: 'pipe' });
+  const config = JSON.stringify({ terminal: { enabled: true }, chrome: { enabled: true } });
+  const args = [join(ROOT, 'e2e', 'instance.mjs'), '--port', values.port, '--config', config];
+  instance = spawn(process.execPath, args, { stdio: 'pipe' });
   await new Promise((resolve, reject) => {
     instance.stdout.on('data', d => String(d).includes('READY') && resolve());
     instance.on('exit', code => reject(new Error(`instance exited with ${code}`)));
@@ -121,6 +123,30 @@ try {
   assert.deepEqual(asked, { failure: 'failed' });
   step('Touch ID is there, and a hidden window cannot ask for it');
   step('safe window settings, shortcut registered, start with the system off');
+
+  if (process.platform === 'darwin') {
+    /** Whether the terminal answers a page, over HTTP and its socket. */
+    const terminalAnswers = page =>
+      page.evaluate(async () => {
+        const status = await fetch('/api/terminal/status', { method: 'POST', body: '{}' });
+        const socket = new WebSocket(`${location.origin.replace('http', 'ws')}/terminal`);
+        const opened = await new Promise(resolve =>
+          Object.assign(socket, { onopen: () => resolve(true), onerror: () => resolve(false) })
+        );
+        socket.close();
+        return [status.status, opened];
+      });
+    assert.deepEqual(await terminalAnswers(page), [200, true]);
+    const browser = await chromium.launch({ channel: 'chromium' });
+    try {
+      const other = await browser.newPage();
+      await other.goto(`${ORIGIN}/?preview`);
+      assert.deepEqual(await terminalAnswers(other), [403, false]);
+    } finally {
+      await browser.close();
+    }
+    step('while the brain has a browser, the terminal answers the app and refuses Chromium at the same address');
+  }
 
   const ask = constraints =>
     page.evaluate(

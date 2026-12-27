@@ -23,7 +23,7 @@ you write them, in either language. The examples below are in Polish, with a tra
 | `agents`                   | none                  | your team (below)                                                                                                                        |
 | `projects`                 | none                  | named repos: `{ "app": { "path": "~/code/app", "label": "App" } }`                                                                       |
 | `brain`                    | Sonnet / Opus         | the brain's models: `fast` and `deep`, each with `model` and `effort`                                                                    |
-| `chrome`                   | off                   | `{ "enabled": true }`: the brain may use your Chrome, signed in as you ([below](#the-browser))                                           |
+| `chrome`                   | off                   | `{ "enabled": true }`: the brain may read pages in your Chrome, signed in as you ([below](#the-browser))                                 |
 | `worker`                   | Opus                  | the agents' model: `model` and `effort`                                                                                                  |
 | `maxParallel`              | `5`                   | how many agents work at once (1–10); the rest wait in the [queue](queue.md). **Agenci naraz** in the settings overrides it               |
 | `queue`                    | guard on              | when the queue holds back another agent: free memory, processor load, the Claude limit ([queue](queue.md#limits-and-the-resource-guard)) |
@@ -113,9 +113,13 @@ itself when the ones it depends on are done and there is a free place.
 
 ## The browser
 
-The brain can work in your own Chrome through [Claude in Chrome](https://code.claude.com/docs/en/chrome): read a page you
-are signed in to, fill in a form, check something in a panel. It is off by default. **Read
-[what that means for your accounts](security.md#the-browser-of-the-brain) first.**
+The brain can read pages in your own Chrome through [Claude in Chrome](https://code.claude.com/docs/en/chrome): a page you
+are signed in to, a panel, an order. It opens, scrolls, reads and takes screenshots; clicking, typing and scripts are
+blocked. It is off by default. **Read [what that means for your accounts](security.md#the-browser-of-the-brain) first.**
+
+While it is on, the [terminal](terminal.md) and [approvals](approvals.md) work **only in the [desktop app](desktop.md)** with
+Touch ID, not in a browser or on the phone. An app packed earlier has to be
+[packed again](desktop.md#installing-it-on-a-mac).
 
 1. Install the Claude extension in Chrome and sign in with the same claude.ai account as in Claude Code. It takes a
    Claude subscription; an API key is not enough.
