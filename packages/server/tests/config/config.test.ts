@@ -82,6 +82,13 @@ describe('loadConfig', () => {
     expect(load({ actions: { shop: null } })).toEqual({ shop: null });
   });
 
+  it('leaves the browser off until it is turned on', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sentinel-root-'));
+    expect(loadConfig(root, null).chrome).toEqual({ enabled: false });
+    writeFileSync(join(root, 'config.local.json'), JSON.stringify({ chrome: { enabled: true } }));
+    expect(loadConfig(root, null).chrome).toEqual({ enabled: true });
+  });
+
   it('does not share state between loads', () => {
     const root = mkdtempSync(join(tmpdir(), 'sentinel-root-'));
     const a = loadConfig(root, null);

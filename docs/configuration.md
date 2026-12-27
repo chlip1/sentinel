@@ -23,6 +23,7 @@ you write them, in either language. The examples below are in Polish, with a tra
 | `agents`                   | none                  | your team (below)                                                                                                                        |
 | `projects`                 | none                  | named repos: `{ "app": { "path": "~/code/app", "label": "App" } }`                                                                       |
 | `brain`                    | Sonnet / Opus         | the brain's models: `fast` and `deep`, each with `model` and `effort`                                                                    |
+| `chrome`                   | off                   | `{ "enabled": true }`: the brain may use your Chrome, signed in as you ([below](#the-browser))                                           |
 | `worker`                   | Opus                  | the agents' model: `model` and `effort`                                                                                                  |
 | `maxParallel`              | `5`                   | how many agents work at once (1–10); the rest wait in the [queue](queue.md). **Agenci naraz** in the settings overrides it               |
 | `queue`                    | guard on              | when the queue holds back another agent: free memory, processor load, the Claude limit ([queue](queue.md#limits-and-the-resource-guard)) |
@@ -109,6 +110,29 @@ handing over, no deploys.”
 
 Tasks wait in a [queue](queue.md): the brain can plan a whole chain at once (`task_plan`), and every task starts by
 itself when the ones it depends on are done and there is a free place.
+
+## The browser
+
+The brain can work in your own Chrome through [Claude in Chrome](https://code.claude.com/docs/en/chrome): read a page you
+are signed in to, fill in a form, check something in a panel. It is off by default. **Read
+[what that means for your accounts](security.md#the-browser-of-the-brain) first.**
+
+1. Install the Claude extension in Chrome and sign in with the same claude.ai account as in Claude Code. It takes a
+   Claude subscription; an API key is not enough.
+2. Put this in `config.json` in the private folder (or in `config.local.json`):
+
+   ```json
+   { "chrome": { "enabled": true } }
+   ```
+
+3. Run `bin/sentinel restart`. The conversation goes on.
+
+Sentinel then starts the brain with `--chrome`. Only a plain `true` turns it on. Chrome has to be running, otherwise the
+brain hears that the extension is not connected. The agents never get the browser. The setting “on by default” in Claude
+Code's `/chrome` changes nothing here: it does not apply to `claude -p`, which Sentinel uses.
+
+The browser tools and their instructions add about 12,000 tokens to the context of the brain (Claude Code 2.1.356), so
+leave the option off if you do not use it.
 
 ## Speech
 

@@ -4,6 +4,7 @@ import type { SentinelConfig } from '../config';
 import type { SentinelModule } from '../modules/types';
 import { platform } from '../platform';
 import { capitalize, joinList } from '../util/text';
+import { chromeEnabled } from './chrome';
 
 /** The brain's system prompt, built from the config (user, team) and the modules (their tools and sentences). */
 export function buildPersona(
@@ -35,6 +36,7 @@ export function buildPersona(
         : []),
       personaText.reminders,
       ...(approvals.length ? [personaText.approvals(approvals.join(', '))] : []),
+      ...(chromeEnabled(config) ? [personaText.chrome] : []),
       personaText.briefing(joinList(briefing)),
     ],
     extra: config.personaExtra,

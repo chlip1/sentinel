@@ -15,6 +15,7 @@ import { platform } from '../platform';
 import type { JsonStore } from '../store/json-store';
 import { onLines, tail } from '../util/json-lines';
 import { forEveryShell } from '../workers/rules';
+import { chromeDisallowed, chromeEnabled } from './chrome';
 import { buildPersona } from './persona';
 import type { StreamMessage } from './stream-json';
 
@@ -110,6 +111,7 @@ export class Brain extends EventEmitter<BrainEvents> {
   private args(): string[] {
     const { config } = this.o;
     const m = this.model();
+    const chrome = chromeEnabled(config);
     const extra = Object.values(config.projects)
       .map(p => p.path)
       .filter(p => p !== config.home);
@@ -126,7 +128,8 @@ export class Brain extends EventEmitter<BrainEvents> {
       ...['--mcp-config', this.mcpConfig()],
       '--strict-mcp-config',
       ...['--allowedTools', 'mcp__sentinel'],
-      ...['--disallowedTools', ...forEveryShell(DISALLOWED)],
+      ...['--disallowedTools', ...forEveryShell(DISALLOWED), ...(chrome ? chromeDisallowed(config) : [])],
+      ...(chrome ? ['--chrome'] : []),
       ...this.personaArgs(),
       ...['-n', 'sentinel'],
     ];

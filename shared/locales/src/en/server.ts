@@ -15,6 +15,8 @@ export const serverText: typeof Shape = {
     webSearch: query => `searches the web: ${query}`,
     webFetch: host => `reads ${host}`,
     webFetchUnknown: 'reads a web page',
+    browser: tool => `in the browser: ${tool}`,
+    browserOpen: host => `opens ${host} in the browser`,
     delegate: task => `delegates: ${task}`,
     plan: 'plans the steps',
     hudShow: title => `shows on the screen: ${title}`,

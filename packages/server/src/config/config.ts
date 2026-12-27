@@ -23,6 +23,7 @@ export const DEFAULTS = {
     fast: { model: 'sonnet', effort: 'low' },
     deep: { model: 'opus', effort: 'high' },
   },
+  chrome: { enabled: false },
   worker: { model: 'opus', effort: 'high' },
   maxParallel: 5,
   queue: { minFreeMemory: 10, maxLoadPerCore: 3, maxLimitPercent: 90 },
