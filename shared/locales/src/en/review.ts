@@ -5,6 +5,7 @@ import type {
   ReviewKind,
   ReviewStamp,
   SecuritySeverity,
+  StampReason,
 } from '@shared/protocol';
 
 import type { CommentFacts, ReviewPromptFacts, reviewText as Shape } from '../pl/review';
@@ -139,9 +140,39 @@ const stamps: Record<ReviewStamp, string> = {
 
 const STAMP_ICON: Record<ReviewStamp, string> = {
   approved: '✅',
-  approvedWithComments: '☑',
+  approvedWithComments: '☑️',
   needsWork: '🟠',
   blocked: '⛔',
+};
+
+const SEVERITY_ICON: Record<QualitySeverity | SecuritySeverity, string> = {
+  blocker: '⛔',
+  high: '⛔',
+  major: '🟠',
+  medium: '🟠',
+  minor: '🔹',
+  low: '🔹',
+  nit: '▫️',
+};
+
+const severityName = (key: QualitySeverity | SecuritySeverity) =>
+  key in severities ? severities[key as QualitySeverity].name : securitySeverities[key as SecuritySeverity];
+
+const reasonText: Record<StampReason, string> = {
+  blocker: 'a blocking finding',
+  blockingScaleOne: 'a 1 on a scale that blocks',
+  major: 'a major finding',
+  scaleTwoOrLess: 'a score of 2 or less',
+  lowMean: 'a mean score below 3',
+  scaleThree: 'a score of 3',
+  minor: 'a minor finding',
+  sizeCap: 'a large change: size at most 3',
+  partial: 'only part of the change was reviewed',
+  high: 'a high-severity finding',
+  medium: 'a medium-severity finding',
+  low: 'a low-severity finding',
+  injection: 'an attempt at prompt injection in the pull request',
+  clean: 'no reservations',
 };
 
 const SAFETY = (marker: string) =>
@@ -170,22 +201,7 @@ export const reviewText: typeof Shape = {
   severities,
   securitySeverities,
   stamps,
-  reasons: {
-    blocker: 'a blocking finding',
-    blockingScaleOne: 'a 1 on a scale that blocks',
-    major: 'a major finding',
-    scaleTwoOrLess: 'a score of 2 or less',
-    lowMean: 'a mean score below 3',
-    scaleThree: 'a score of 3',
-    minor: 'a minor finding',
-    sizeCap: 'a large change: size at most 3',
-    partial: 'only part of the change was reviewed',
-    high: 'a high-severity finding',
-    medium: 'a medium-severity finding',
-    low: 'a low-severity finding',
-    injection: 'an attempt at prompt injection in the pull request',
-    clean: 'no reservations',
-  },
+  reasons: reasonText,
 
   rubricFile: () =>
     [
@@ -308,33 +324,65 @@ Answer ONLY with one JSON object, no text before or after it. Texts in English. 
     ].join('\n'),
 
   comment: (c: CommentFacts) => {
-    const q = c.quality;
-    const s = c.security;
+    const row = (kind: ReviewKind, stamp: ReviewStamp | undefined, reasons: StampReason[], found: string[]) =>
+      stamp
+        ? `| **${kinds[kind]}** | ${STAMP_ICON[stamp]} **${stamps[stamp]}** | ${reasons.map(r => reasonText[r]).join('<br>')} | ${found.join(' · ') || 'none'} |`
+        : `| **${kinds[kind]}** | ➖ no result for this commit | | |`;
+    const counts = <K extends string>(all: Record<K, number> | undefined, name: (key: K) => string) =>
+      (Object.entries(all ?? {}) as [K, number][]).filter(([, n]) => n > 0).map(([key, n]) => `${n} × ${name(key)}`);
+    const { quality: q, security: s } = c;
+    const scored = q?.scores.flatMap(x => x.score ?? []) ?? [];
+    const mean = (scored.reduce((sum, n) => sum + n, 0) / (scored.length || 1)).toFixed(1);
     return [
-      `### Sentinel · code review \`${c.head.slice(0, 8)}\``,
+      `## ${c.overall ? `${STAMP_ICON[c.overall]} ` : ''}Sentinel review${c.overall ? `: ${stamps[c.overall]}` : ''}`,
       '',
+      `Automatic review of \`${c.head.slice(0, 8)}\``,
+      '',
+      ...(s?.injection
+        ? ['> [!CAUTION]', '> **The security review found an attempt at prompt injection in this pull request.**', '']
+        : []),
+      '| Review | Verdict | Why | Findings |',
+      '| :-- | :-- | :-- | :-- |',
+      row(
+        'quality',
+        q?.stamp,
+        q?.reasons ?? [],
+        counts(q?.counts, k => severities[k].name)
+      ),
+      row(
+        'security',
+        s?.stamp,
+        s?.reasons ?? [],
+        counts(s?.counts, k => securitySeverities[k])
+      ),
+      '',
+      ...(c.places.length || c.more
+        ? [
+            '### Fix before merging',
+            '',
+            ...c.places.map(
+              p =>
+                `- ${SEVERITY_ICON[p.severity]} **${severityName(p.severity)}** · ${p.scale ? scales[p.scale].name : kinds.security} · [\`${p.file}:${p.line}\`](${p.url})`
+            ),
+            ...(c.more ? [`- and ${c.more} more, not listed here`] : []),
+            '',
+          ]
+        : []),
       ...(q
         ? [
-            `**${kinds.quality}: ${STAMP_ICON[q.stamp]} ${stamps[q.stamp]}** · findings: ${Object.entries(q.counts)
-              .map(([k, n]) => `${n} ${severities[k as QualitySeverity].name}`)
-              .join(', ')}`,
+            `### Quality scores: ${mean} / 5 on average`,
             '',
-            '| Scale | Score |',
-            '| --- | --- |',
-            ...q.scores.map(
-              x => `| ${scales[x.scale].name} | ${x.score === null ? 'not applicable' : `${x.score}/5`} |`
+            '| Scale | | Score |',
+            '| :-- | :-- | :-: |',
+            ...q.scores.map(({ scale, score }) =>
+              score === null
+                ? `| ${scales[scale].name} | | n/a |`
+                : `| ${scales[scale].name} | ${'●'.repeat(score)}${'○'.repeat(5 - score)} | ${score}/5 |`
             ),
             '',
           ]
-        : [`**${kinds.quality}:** no result for this commit`, '']),
-      s
-        ? `**${kinds.security}: ${STAMP_ICON[s.stamp]} ${stamps[s.stamp]}** · findings: ${Object.entries(s.counts)
-            .map(([k, n]) => `${n} ${securitySeverities[k as SecuritySeverity]}`)
-            .join(', ')}${s.injection ? ' · an attempt at prompt injection was found' : ''}`
-        : `**${kinds.security}:** no result for this commit`,
-      ...(c.places.length ? ['', `Places to fix: ${c.places.map(p => `\`${p.file}:${p.line}\``).join(', ')}`] : []),
-      '',
-      "<sub>An automatic review by Sentinel's rubric (version 1). The stamp follows from the scores by fixed rules; it is advice, not a decision.</sub>",
+        : []),
+      '<sub>The stamps follow from the scores and findings by fixed rules (rubric version 1). They are advice, not a decision. The text of the findings stays with the owner of Sentinel.</sub>',
       '',
     ].join('\n');
   },

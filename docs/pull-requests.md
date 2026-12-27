@@ -157,10 +157,18 @@ commit, is in `data/pull-request-reviews.json`; the window reads it in full from
 ## Publishing the stamps
 
 **Opublikuj stemple** (“Publish the stamps”) in the detail asks for an approval of a comment with the stamps of the
-current commit, in a fixed format the server builds: the stamps, the table of the scales, how many findings of each
-severity and the `file:line` of those that block or need work. Nothing written by the pull request or by the agent goes
-into it beyond paths of the change made only of letters, digits and `./_+-`. The approval window shows it byte for
-byte, and only your key sends it, like any other reply.
+current commit, in a fixed format the server builds:
+
+- a heading with the worse of the two stamps (none, when one review is missing and the other one passes),
+- a table of both reviews: the stamp, why it came out like that and how many findings of each severity there are,
+- **what to fix before merging**: the findings that block or need work, the worst first, each with its severity, scale and
+  a link to `file:line` at that commit,
+- the table of the scales with the mean.
+
+Nothing written by the pull request or by the agent goes into it beyond paths of the change made only of letters, digits
+and `./_+-`, without `..`. The server builds the links from the repository, the commit and such a path; a finding with
+another path is only counted. The approval window shows the comment byte for byte, and only your key sends it, like any
+other reply.
 
 **By itself, if you want it.** With `publish.auto` on, the comment goes out without the approval window, but only:
 

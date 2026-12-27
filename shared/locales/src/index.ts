@@ -5,7 +5,7 @@ import { pl } from './pl';
 
 export { savedTaskStatus } from './pl';
 export { fillTemplate } from './template';
-export type { CommentFacts, ReviewPromptFacts } from './pl/review';
+export type { CommentFacts, CommentPlace, ReviewPromptFacts } from './pl/review';
 
 export type Locale = typeof pl;
 

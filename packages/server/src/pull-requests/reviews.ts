@@ -199,7 +199,7 @@ export class ReviewBoard {
 
   /** The comment for `head` in the fixed format, or `null` with no finished review of it. */
   comment(key: string, head: string): string | null {
-    return commentOf(this.reviews(key), head);
+    return commentOf(this.reviews(key), key.slice(0, key.lastIndexOf('#')), head);
   }
 
   markPublished(key: string, head: string, auto: boolean): void {

@@ -838,10 +838,10 @@ describe('publishing the stamps', () => {
     });
     const text = action!.content!.text;
     expect(text).toContain(reviewText.stamps.needsWork);
-    expect(text).toContain(`| ${reviewText.scales.tests.name} | 3/5 |`);
+    expect(text).toContain(`| ${reviewText.scales.tests.name} | ●●●○○ | 3/5 |`);
     expect(text).toContain('`src/x.ts:7`');
     expect(text).not.toContain('rm -rf');
-    expect(text).not.toContain('https://');
+    expect(text.match(/https?:\/\/[^)\s]+/g)).toEqual([`https://github.com/acme/app/blob/${HEAD}/src/x.ts#L7`]);
     expect(text).not.toContain('ignored');
     expect(calls.some(c => c[1] === 'comment')).toBe(false);
     prs.approvalEnded({ ...approval, state: 'declined' } as Approval);
