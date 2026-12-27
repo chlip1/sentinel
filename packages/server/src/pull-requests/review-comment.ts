@@ -1,4 +1,4 @@
-import { reviewText } from '@shared/locales';
+import { reviewComment } from '@shared/locales';
 import type { CommentFacts, CommentPlace } from '@shared/locales';
 import { QUALITY_SCALES, QUALITY_SEVERITIES, REVIEW_STAMPS, SECURITY_SEVERITIES } from '@shared/protocol';
 import type { PullRequestReviews, QualityResult, ReviewRun, SecurityResult } from '@shared/protocol';
@@ -80,8 +80,8 @@ export function commentFacts(reviews: PullRequestReviews, repo: string, head: st
   };
 }
 
-/** The comment in the language of the server, or `null` with nothing to publish. */
+/** The comment, always in English, or `null` with nothing to publish. */
 export function commentOf(reviews: PullRequestReviews, repo: string, head: string): string | null {
   const facts = commentFacts(reviews, repo, head);
-  return facts && reviewText.comment(facts);
+  return facts && reviewComment(facts);
 }

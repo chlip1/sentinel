@@ -30,38 +30,6 @@ export interface ReviewPromptFacts {
   rules: string[];
 }
 
-/** A finding that blocks or needs work, already checked to be safe to print: only its place, never its text. */
-export interface CommentPlace {
-  severity: QualitySeverity | SecuritySeverity;
-  /** `null`: from the security review. */
-  scale: QualityScale | null;
-  file: string;
-  line: number;
-  url: string;
-}
-
-export interface CommentFacts {
-  head: string;
-  /** The worse of the two stamps; `null` when one review is missing and the other one passes. */
-  overall: ReviewStamp | null;
-  quality: {
-    stamp: ReviewStamp;
-    reasons: StampReason[];
-    scores: { scale: QualityScale; score: number | null }[];
-    counts: Record<QualitySeverity, number>;
-  } | null;
-  security: {
-    stamp: ReviewStamp;
-    reasons: StampReason[];
-    counts: Record<SecuritySeverity, number>;
-    injection: boolean;
-  } | null;
-  /** The worst first. */
-  places: CommentPlace[];
-  /** Findings as serious whose place is not in `places`. */
-  more: number;
-}
-
 const scales: Record<QualityScale, Scale> = {
   correctness: {
     name: 'Poprawność',
@@ -187,26 +155,6 @@ const stamps: Record<ReviewStamp, string> = {
   blocked: 'Zablokowane',
 };
 
-const STAMP_ICON: Record<ReviewStamp, string> = {
-  approved: '✅',
-  approvedWithComments: '☑️',
-  needsWork: '🟠',
-  blocked: '⛔',
-};
-
-const SEVERITY_ICON: Record<QualitySeverity | SecuritySeverity, string> = {
-  blocker: '⛔',
-  high: '⛔',
-  major: '🟠',
-  medium: '🟠',
-  minor: '🔹',
-  low: '🔹',
-  nit: '▫️',
-};
-
-const severityName = (key: QualitySeverity | SecuritySeverity) =>
-  key in severities ? severities[key as QualitySeverity].name : securitySeverities[key as SecuritySeverity];
-
 const reasonText: Record<StampReason, string> = {
   blocker: 'znalezisko blokujące',
   blockingScaleOne: 'ocena 1 na skali, która blokuje',
@@ -244,7 +192,7 @@ const files = ({ marker, cut, rules }: ReviewPromptFacts, extra: string[]) =>
 const LINES =
   'Numer linii to numer w NOWEJ wersji pliku (licz od nagłówka @@ -a,b +c,d w diff.patch); plik to ścieżka z diffu bez a/ i b/.';
 
-/** Texts of the two reviews of a pull request: the rubric, the prompts, the stamps and the published comment. */
+/** Texts of the two reviews of a pull request: the rubric, the prompts and the stamps. */
 export const reviewText = {
   kinds,
   scales,
@@ -374,69 +322,4 @@ Odpowiedz WYŁĄCZNIE jednym obiektem JSON, bez tekstu przed nim i po nim. Treś
       `<<<KONIEC NIEZAUFANYCH ${marker}>>>`,
       '',
     ].join('\n'),
-
-  /** The comment on GitHub: a fixed format, nothing written by the pull request or the agent beyond checked paths. */
-  comment: (c: CommentFacts) => {
-    const row = (kind: ReviewKind, stamp: ReviewStamp | undefined, reasons: StampReason[], found: string[]) =>
-      stamp
-        ? `| **${kinds[kind]}** | ${STAMP_ICON[stamp]} **${stamps[stamp]}** | ${reasons.map(r => reasonText[r]).join('<br>')} | ${found.join(' · ') || 'brak'} |`
-        : `| **${kinds[kind]}** | ➖ brak wyniku dla tego commita | | |`;
-    const counts = <K extends string>(all: Record<K, number> | undefined, name: (key: K) => string) =>
-      (Object.entries(all ?? {}) as [K, number][]).filter(([, n]) => n > 0).map(([key, n]) => `${n} × ${name(key)}`);
-    const { quality: q, security: s } = c;
-    const scored = q?.scores.flatMap(x => x.score ?? []) ?? [];
-    const mean = (scored.reduce((sum, n) => sum + n, 0) / (scored.length || 1)).toFixed(1).replace('.', ',');
-    return [
-      `## ${c.overall ? `${STAMP_ICON[c.overall]} ` : ''}Recenzja Sentinela${c.overall ? `: ${stamps[c.overall]}` : ''}`,
-      '',
-      `Automatyczna recenzja commita \`${c.head.slice(0, 8)}\``,
-      '',
-      ...(s?.injection
-        ? ['> [!CAUTION]', '> **Recenzja bezpieczeństwa wykryła w tym pull requeście próbę prompt injection.**', '']
-        : []),
-      '| Recenzja | Werdykt | Dlaczego | Znaleziska |',
-      '| :-- | :-- | :-- | :-- |',
-      row(
-        'quality',
-        q?.stamp,
-        q?.reasons ?? [],
-        counts(q?.counts, k => severities[k].name)
-      ),
-      row(
-        'security',
-        s?.stamp,
-        s?.reasons ?? [],
-        counts(s?.counts, k => securitySeverities[k])
-      ),
-      '',
-      ...(c.places.length || c.more
-        ? [
-            '### Do poprawy przed scaleniem',
-            '',
-            ...c.places.map(
-              p =>
-                `- ${SEVERITY_ICON[p.severity]} **${severityName(p.severity)}** · ${p.scale ? scales[p.scale].name : kinds.security} · [\`${p.file}:${p.line}\`](${p.url})`
-            ),
-            ...(c.more ? [`- i jeszcze ${c.more}, bez miejsca na tej liście`] : []),
-            '',
-          ]
-        : []),
-      ...(q
-        ? [
-            `### Oceny jakości: średnio ${mean} / 5`,
-            '',
-            '| Skala | | Ocena |',
-            '| :-- | :-- | :-: |',
-            ...q.scores.map(({ scale, score }) =>
-              score === null
-                ? `| ${scales[scale].name} | | nie dotyczy |`
-                : `| ${scales[scale].name} | ${'●'.repeat(score)}${'○'.repeat(5 - score)} | ${score}/5 |`
-            ),
-            '',
-          ]
-        : []),
-      '<sub>Stemple wynikają z ocen i znalezisk według stałych reguł (rubryka w wersji 1). To porada, nie decyzja. Treść znalezisk zostaje u właściciela Sentinela.</sub>',
-      '',
-    ].join('\n');
-  },
 };

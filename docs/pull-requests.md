@@ -157,18 +157,23 @@ commit, is in `data/pull-request-reviews.json`; the window reads it in full from
 ## Publishing the stamps
 
 **Opublikuj stemple** (“Publish the stamps”) in the detail asks for an approval of a comment with the stamps of the
-current commit, in a fixed format the server builds:
+current commit, in a fixed format the server builds. The comment is always in English, whatever the language of
+Sentinel:
 
 - a heading with the worse of the two stamps (none, when one review is missing and the other one passes),
+- the stamps as pictures: a round seal for quality, a shield for security, with the verdict in words as the alternative
+  text,
 - a table of both reviews: the stamp, why it came out like that and how many findings of each severity there are,
 - **what to fix before merging**: the findings that block or need work, the worst first, each with its severity, scale and
   a link to `file:line` at that commit,
-- the table of the scales with the mean.
+- the table of the scales with the mean, folded.
 
 Nothing written by the pull request or by the agent goes into it beyond paths of the change made only of letters, digits
 and `./_+-`, without `..`. The server builds the links from the repository, the commit and such a path; a finding with
-another path is only counted. The approval window shows the comment byte for byte, and only your key sends it, like any
-other reply.
+another path is only counted. The pictures are the same for everybody: they come from
+[`assets/stamps`](../assets/stamps/README.md) in the public repository of Sentinel, and their address says only which
+review and which verdict, nothing about the pull request. The approval window shows the comment byte for byte, and only
+your key sends it, like any other reply.
 
 **By itself, if you want it.** With `publish.auto` on, the comment goes out without the approval window, but only:
 

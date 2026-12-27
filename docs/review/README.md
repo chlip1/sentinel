@@ -28,8 +28,10 @@ stamp of its own. An answer that does not pass the checks is shown as such, with
 
 - [skills/code-quality/SKILL.md](skills/code-quality/SKILL.md): the rubric as a skill, for people and agents.
 - `shared/protocol/src/review.ts`: the scales, severities and stamps as data the core reads.
-- `shared/locales/src/{en,pl}/review.ts`: the wording of every level, the prompts and the published comment, in both
-  languages. The agent gets the rubric as `rubric.md` in the language of the server.
+- `shared/locales/src/{en,pl}/review.ts`: the wording of every level and the prompts, in both languages. The agent gets
+  the rubric as `rubric.md` in the language of the server.
+- `shared/locales/src/en/review-comment.ts`: the comment published on GitHub, always in English, with the pictures from
+  [`assets/stamps`](../../assets/stamps/README.md).
 - [sources.md](sources.md): the practice and research it rests on.
 
 A test keeps the skill and the data in step: every scale, severity and stamp of the data has to be named in the skill.

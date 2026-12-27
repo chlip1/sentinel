@@ -8,7 +8,7 @@ import type {
   StampReason,
 } from '@shared/protocol';
 
-import type { CommentFacts, ReviewPromptFacts, reviewText as Shape } from '../pl/review';
+import type { ReviewPromptFacts, reviewText as Shape } from '../pl/review';
 
 const scales: Record<
   QualityScale,
@@ -137,26 +137,6 @@ const stamps: Record<ReviewStamp, string> = {
   needsWork: 'Needs work',
   blocked: 'Blocked',
 };
-
-const STAMP_ICON: Record<ReviewStamp, string> = {
-  approved: '✅',
-  approvedWithComments: '☑️',
-  needsWork: '🟠',
-  blocked: '⛔',
-};
-
-const SEVERITY_ICON: Record<QualitySeverity | SecuritySeverity, string> = {
-  blocker: '⛔',
-  high: '⛔',
-  major: '🟠',
-  medium: '🟠',
-  minor: '🔹',
-  low: '🔹',
-  nit: '▫️',
-};
-
-const severityName = (key: QualitySeverity | SecuritySeverity) =>
-  key in severities ? severities[key as QualitySeverity].name : securitySeverities[key as SecuritySeverity];
 
 const reasonText: Record<StampReason, string> = {
   blocker: 'a blocking finding',
@@ -322,68 +302,4 @@ Answer ONLY with one JSON object, no text before or after it. Texts in English. 
       `<<<END OF UNTRUSTED ${marker}>>>`,
       '',
     ].join('\n'),
-
-  comment: (c: CommentFacts) => {
-    const row = (kind: ReviewKind, stamp: ReviewStamp | undefined, reasons: StampReason[], found: string[]) =>
-      stamp
-        ? `| **${kinds[kind]}** | ${STAMP_ICON[stamp]} **${stamps[stamp]}** | ${reasons.map(r => reasonText[r]).join('<br>')} | ${found.join(' · ') || 'none'} |`
-        : `| **${kinds[kind]}** | ➖ no result for this commit | | |`;
-    const counts = <K extends string>(all: Record<K, number> | undefined, name: (key: K) => string) =>
-      (Object.entries(all ?? {}) as [K, number][]).filter(([, n]) => n > 0).map(([key, n]) => `${n} × ${name(key)}`);
-    const { quality: q, security: s } = c;
-    const scored = q?.scores.flatMap(x => x.score ?? []) ?? [];
-    const mean = (scored.reduce((sum, n) => sum + n, 0) / (scored.length || 1)).toFixed(1);
-    return [
-      `## ${c.overall ? `${STAMP_ICON[c.overall]} ` : ''}Sentinel review${c.overall ? `: ${stamps[c.overall]}` : ''}`,
-      '',
-      `Automatic review of \`${c.head.slice(0, 8)}\``,
-      '',
-      ...(s?.injection
-        ? ['> [!CAUTION]', '> **The security review found an attempt at prompt injection in this pull request.**', '']
-        : []),
-      '| Review | Verdict | Why | Findings |',
-      '| :-- | :-- | :-- | :-- |',
-      row(
-        'quality',
-        q?.stamp,
-        q?.reasons ?? [],
-        counts(q?.counts, k => severities[k].name)
-      ),
-      row(
-        'security',
-        s?.stamp,
-        s?.reasons ?? [],
-        counts(s?.counts, k => securitySeverities[k])
-      ),
-      '',
-      ...(c.places.length || c.more
-        ? [
-            '### Fix before merging',
-            '',
-            ...c.places.map(
-              p =>
-                `- ${SEVERITY_ICON[p.severity]} **${severityName(p.severity)}** · ${p.scale ? scales[p.scale].name : kinds.security} · [\`${p.file}:${p.line}\`](${p.url})`
-            ),
-            ...(c.more ? [`- and ${c.more} more, not listed here`] : []),
-            '',
-          ]
-        : []),
-      ...(q
-        ? [
-            `### Quality scores: ${mean} / 5 on average`,
-            '',
-            '| Scale | | Score |',
-            '| :-- | :-- | :-: |',
-            ...q.scores.map(({ scale, score }) =>
-              score === null
-                ? `| ${scales[scale].name} | | n/a |`
-                : `| ${scales[scale].name} | ${'●'.repeat(score)}${'○'.repeat(5 - score)} | ${score}/5 |`
-            ),
-            '',
-          ]
-        : []),
-      '<sub>The stamps follow from the scores and findings by fixed rules (rubric version 1). They are advice, not a decision. The text of the findings stays with the owner of Sentinel.</sub>',
-      '',
-    ].join('\n');
-  },
 };

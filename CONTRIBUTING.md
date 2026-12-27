@@ -86,6 +86,9 @@ Texts the user sees or hears are the exception. They live only in the locale fil
 - `speech/sentinel_speech/locales/{pl,en}.py`: speech,
 - `scripts/locales/{pl,en}.sh`: the start scripts.
 
+One text is only in English, whatever the language of Sentinel: the review comment it publishes on GitHub
+(`shared/locales/src/en/review-comment.ts`), as others read it there.
+
 `index.html` and the stylesheets use `{{section.key}}`, filled in by the build. The server can switch languages while
 running, so server code reads a text when it needs it and never keeps one in a module constant.
 `shared/locales/tests/source-language.test.ts` fails on Polish anywhere outside the locale files, the guides and test

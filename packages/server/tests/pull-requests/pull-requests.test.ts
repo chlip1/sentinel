@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { reviewText, serverText } from '@shared/locales';
+import { LOCALES, reviewText, serverText } from '@shared/locales';
 import type { Approval, PullRequestItem, PullRequestsState, ReviewKind, WorkerTask } from '@shared/protocol';
 
 import type { Action } from '../../src/approvals/actions';
@@ -837,11 +837,14 @@ describe('publishing the stamps', () => {
       run: [['gh', 'pr', 'comment', '2', '--repo', 'acme/app', '--body-file', '{plan}']],
     });
     const text = action!.content!.text;
-    expect(text).toContain(reviewText.stamps.needsWork);
-    expect(text).toContain(`| ${reviewText.scales.tests.name} | ●●●○○ | 3/5 |`);
+    const english = LOCALES.en.reviewText;
+    expect(text).toContain(english.stamps.needsWork);
+    expect(text).toContain(`| ${english.scales.tests.name} | ●●●○○ | 3/5 |`);
     expect(text).toContain('`src/x.ts:7`');
     expect(text).not.toContain('rm -rf');
-    expect(text.match(/https?:\/\/[^)\s]+/g)).toEqual([`https://github.com/acme/app/blob/${HEAD}/src/x.ts#L7`]);
+    expect(text.match(/https?:\/\/(?!raw\.githubusercontent\.com\/chlip1\/sentinel\/)[^)\s]+/g)).toEqual([
+      `https://github.com/acme/app/blob/${HEAD}/src/x.ts#L7`,
+    ]);
     expect(text).not.toContain('ignored');
     expect(calls.some(c => c[1] === 'comment')).toBe(false);
     prs.approvalEnded({ ...approval, state: 'declined' } as Approval);

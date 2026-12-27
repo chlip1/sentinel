@@ -3,9 +3,11 @@ import type { LanguageCode } from '@shared/protocol';
 import { en } from './en';
 import { pl } from './pl';
 
+export { reviewComment } from './en/review-comment';
+export type { CommentFacts, CommentPlace } from './en/review-comment';
 export { savedTaskStatus } from './pl';
 export { fillTemplate } from './template';
-export type { CommentFacts, CommentPlace, ReviewPromptFacts } from './pl/review';
+export type { ReviewPromptFacts } from './pl/review';
 
 export type Locale = typeof pl;
 
