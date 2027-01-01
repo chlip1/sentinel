@@ -3,4 +3,4 @@
 numpy==2.5.5
 soundfile==0.14.0
 num2words==0.5.14
-fastapi==0.168.3
+fastapi==0.168.4
